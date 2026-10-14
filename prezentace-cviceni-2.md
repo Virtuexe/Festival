@@ -2,22 +2,22 @@
 
 > **Délka prezentace:** 3 až 5 minut  
 > **Formát:** Markdown prezentace / podklad pro export do PPTX/PDF  
-> **Tým:** [Doplňte jména členů týmu]  
-> **Projekt:** [Doplňte název festivalu, např. Aetheria Festival 2027]  
-> **Cvičení:** [Doplňte den a čas]
+> **Tým:** [Doplňte jména 4 členů týmu]  
+> **Projekt:** Aetheria Festival 2027  
+> **Cvičení:** [Doplňte den, čas a číslo cvičení v Moodlu]
 
 ---
 
 ## Slide 1: Titulní strana & Identita festivalu
 *(Čas: 0:00 – 0:45 | Mluvčí 1)*
 
-### [TODO: Název festivalu – např. AETHERIA FESTIVAL 2027]
-- **Koncepce:** Multižánrový open-air festival (elektronika, indie rock, ambientní oáza).
-- **Lokalita:** Industriální areál Stará Huť, Ostrava.
-- **Termín & Rozsah:** 25. 6. – 27. 6. 2027 (3 dny), 3 pódia, 60+ vystupujících.
-- **Charakter:** Fiktivní festival nekopírující existující akce 1:1 – propojení syrového industriálního prostředí s moderním uměním a udržitelností.
+### AETHERIA FESTIVAL 2027
+- **Koncepce:** Letní open-air multižánrový festival spojující nezávislou elektroniku, synthwave, kytarový indie rock, ambientní zóny a digitální umění.
+- **Lokalita:** Industriální areál Stará Huť, Ostrava (Dolní Vítkovice).
+- **Termín & Rozsah:** 25. 6. – 27. 6. 2027 (Pátek–Neděle, 3 dny), 3 pódia, 12 000 návštěvníků.
+- **Charakter:** Nekopíruje žádný existující festival 1:1 – nabízí unikátní kontrast industriálních vysokých pecí s vizuálními instalacemi a udržitelným zázemím.
 
-> **Poznámka pro prezentujícího:** Stručně uveďte název týmu a vysvětlete, čím je festival unikátní a jaké je jeho vizuální/hudební ladění.
+> **Poznámka pro prezentujícího:** Představte stručně členy týmu a vysvětlete atmosféru a žánrové zaměření festivalu.
 
 ---
 
@@ -25,46 +25,46 @@
 *(Čas: 0:45 – 1:30 | Mluvčí 1 nebo 2)*
 
 ### K čemu web slouží & Hlavní cíle:
-1. **Před festivalem:** Objevování line-upu, poslech interpretů, sestavení vlastního plánu a nákup vstupenek.
-2. **Během festivalu (On-site mobile):** Rychlé zjištění „kdo hraje teď a kde“, orientace na scénách, upozornění na změny.
+1. **Před festivalem:** Objevování 62 interpretů, poslech ukázek, sestavení osobního harmonogramu a nákup vstupenek.
+2. **Během festivalu (On-site mobilní web):** Rychlá orientace po areálu, program „kdo hraje právě teď“ a zobrazení osobních oblíbených položek.
 
 ### 2 Klíčové cílové skupiny (Persony):
-- **1. Nadšený fanoušek („Line-up explorer“, 20–28 let):**
-  - *Potřeba:* Vyhnout se kolizím interpretů, detailní časový harmonogram, funkce „Můj program“.
-- **2. Víkendový pohodář (30–45 let, rodina/přátelé):**
-  - *Potřeba:* Praktické info – parkování, cashless systém, gastro zóny, mapa a bezpečnost.
+- **1. Martin (24 let) – „Line-up explorer & Hudební nadšenec“:**
+  - *Potřeba:* Vyhnout se kolizím interpretů, detailní časový harmonogram po pódiích, funkce „Můj program“.
+- **2. Tereza (34 let) – „Pohodová víkendová návštěvnice“:**
+  - *Potřeba:* Praktické info – parkování, doprava MHD, bezhotovostní cashless systém a interaktivní FAQ.
 
 ---
 
-## Slide 3: Informační architektura (IA) & Sitemap
+## Slide 3: Informační architektura (IA) & Struktura webu
 *(Čas: 1:30 – 2:30 | Mluvčí 2 nebo 3)*
 
-### Struktura webu (Mobile-First):
-- **Domovská stránka:** Hero s termínem, headliners highlight, odpočet, rozcestník.
-- **Program:** Interaktivní harmonogram pro 3 dny, filtr scén, zobrazení časové osy.
-- **Účinkující (60+ interpretů):** Filtrovatelný katalog + detail každého umělce.
-- **Místa / Scény:** Apex Main Stage, Neon Haven, Forest Sanctuary.
-- **Praktické informace:** Doprava, ubytování, pravidla, interaktivní FAQ.
-- **Vyhledávání:** Globální vyhledávací pole s našeptávačem.
-- **Můj program:** Personalizovaný výběr koncertů (uloženo v prohlížeči / `localStorage`).
+### Struktura stránek a komponent (Mobile-First):
+- **Domovská stránka:** Hero s termínem, headliners highlight, odpočet a rychlé rozcestníky.
+- **Program:** Filtrovatelný harmonogram pro 3 dny a 3 pódia s časovou osou.
+- **Účinkující (62 interpretů):** Katalog s filtry žánrů a země původu, detail profilu.
+- **Místa / Scény:** Apex Main Stage (7 500), Neon Haven (3 000), Forest Sanctuary (1 500).
+- **Praktické informace:** Doprava, ubytování, pravidla vstupu, interaktivní FAQ akordeon.
+- **Vyhledávání:** Okamžité fulltextové vyhledávání interpretů i pódií.
+- **Můj program:** Personalizovaný výběr koncertů (uloženo v paměti prohlížeče / `localStorage`).
 
-### Propojení entit:
-Každé vystoupení v programu odkazuje na detail účinkujícího a scénu. Z detailu interpreta se lze vrátit na čas jeho vystoupení i na příbuzné interprety.
+### Provázanost entit:
+Z programu lze přímo prokliknout na interpreta i scénu. Z profilu kapely je zřejmý den, čas i pódium vystoupení.
 
 ---
 
 ## Slide 4: Průchod dvěma klíčovými scénáři
 *(Čas: 2:30 – 3:30 | Mluvčí 3)*
 
-### Scénář A: Uložení sobotního koncertu do osobního programu
-- **Uživatel:** Návštěvník s mobilem v ruce.
-- **Kroky:** Otevře sekci `Program` ➔ Zvolí `Sobota` ➔ Zafiltruje `Apex Main Stage` ➔ U headlinera klikne na ikonu `⭐ Přidat do programu`.
-- **Výsledek:** Položka se okamžitě uloží do lokálního harmonogramu a v záhlaví svítí `⭐ 1`.
+### Scénář A: Uložení pátečního headlinera do osobního programu
+- **Uživatel:** Návštěvník s telefonem v ruce před vstupem do areálu.
+- **Průchod:** Otevře `Program` ➔ Zvolí `Pátek 25. 6.` ➔ Vybere scénu `Apex Main Stage` ➔ U kapely *The Midnight Echoes* (21:30) klikne na ikonu `⭐ Přidat do programu`.
+- **Výsledek:** Vystoupení se uloží do `localStorage` a odznáček v menu ukáže `1`. Uživatel má program dostupný i offline.
 
 ### Scénář B: Vyhledání interpreta a zjištění podrobností
-- **Uživatel:** Návštěvník hledající konkrétní jméno kapely.
-- **Kroky:** Zadá název do vyhledávacího pole ➔ Klikne na výsledek v seznamu ➔ Otevře `Detail interpreta` s biografií, odkazem na Spotify a přesným časovým slotem ➔ Proklikne se na scénu.
-- **Výsledek:** Během 10 sekund ví, v kolik hodin a kde interpret hraje.
+- **Uživatel:** Návštěvník hledající vystoupení synthwave projektu *CyberPulse*.
+- **Průchod:** Do vyhledávacího pole napíše `CyberPulse` ➔ Okamžitě se zobrazí karta interpreta i jeho časový slot (Pátek 22:15 – 23:45, scéna Neon Haven).
+- **Výsledek:** Uživatel během 5 sekund přesně ví, kam a kdy má v areálu jít.
 
 ---
 
@@ -74,9 +74,10 @@ Každé vystoupení v programu odkazuje na detail účinkujícího a scénu. Z d
 ### Datová základna (`data.json`):
 - ✅ **3 festivalové dny**, **3 scény**
 - ✅ **62 unikátních účinkujících** s žánry, původem a biografií
-- ✅ **62 programových položek** provázaných s interprety a scénami
+- ✅ **62 programových položek** s jednoznačnými vazbami ID bez kolizí
+- Splňuje a překračuje všechny minimální limity zadání (min. 3 dny, min. 2 scény, min. 60 účinkujících, min. 60 položek).
 
-### Jak jsme použili AI & Jak jsme výstupy ověřili:
+### Jak jsme použili AI a jak jsme výstupy ověřili:
 - **K čemu byla AI použita:** Brainstorming konceptu festivalu, generování fiktivních biografií a struktury JSON.
 - **Zjištěné limity AI:** AI generovala časové kolize (vystoupení se překrývala na stejné scéně) a občas použila neexistující ID scény.
 - **Způsob ověření:** 
@@ -89,7 +90,7 @@ Každé vystoupení v programu odkazuje na detail účinkujícího a scénu. Z d
 ## Slide 6: Závěr & Otázky
 *(Čas: 4:30 – 5:00)*
 
-- **Aktuální stav:** Kompletní specifikace (`project-specification.md`) i validní datová základna (`data.json`) připraveny.
-- **Další krok do Cvičení 3:** Návrh wireframů / mobile-first prototypu se zapojením min. 3 interaktivních funkcí.
+- **Aktuální stav:** Kompletní specifikace (`project-specification.md`) i validní datová základna (`data.json`) připraveny k odevzdání.
+- **Další krok do Cvičení 3:** Dopracování interaktivních funkcí a mobile-first wireframů.
 
 **Děkujeme za pozornost. Rádi zodpovíme vaše dotazy!**
