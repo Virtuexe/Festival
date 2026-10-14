@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aetheria Festival 2027 | Ostrava – 25.–27. 6. 2027</title>
+  <meta name="description" content="Oficiální web fiktivního letního multižánrového festivalu Aetheria Festival 2027 v industriálním areálu Stará Huť v Ostravě. Line-up, program a praktické info.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Strukturovaná data (Schema.org / JSON-LD) pro SEO a AEO -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Festival",
+    "name": "Aetheria Festival 2027",
+    "startDate": "2027-06-25T14:00:00+02:00",
+    "endDate": "2027-06-28T04:00:00+02:00",
+    "eventStatus": "https://schema.org/EventScheduled",
+    "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+    "location": {
+      "@type": "Place",
+      "name": "Industriální areál Stará Huť",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Ruská 2993",
+        "addressLocality": "Ostrava",
+        "postalCode": "70300",
+        "addressCountry": "CZ"
+      }
+    },
+    "description": "Multižánrový open-air festival spojující nezávislou elektronickou a indie hudbu s moderními vizuálními instalacemi v industriálních kulisách."
+  }
+  </script>
+</head>
+<body>
+
+  <!-- Přístupnost: Rychlý přeskok na hlavní obsah -->
+  <a href="#main-content" class="skip-link">Přejít k hlavnímu obsahu</a>
+
+  <!-- Hlavní hlavička a navigace -->
+  <header class="site-header" id="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo" aria-label="Aetheria Festival 2027 Domů">
+        <span class="logo-accent">✦</span> AETHERIA
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="main-nav" aria-label="Otevřít hlavní menu">
+        <span class="hamburger"></span>
+      </button>
+
+      <nav class="main-nav" id="main-nav" aria-label="Hlavní navigace">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link active" aria-current="page">Domů</a></li>
+          <li><a href="#program" class="nav-link">Program</a></li>
+          <li><a href="#artists" class="nav-link">Účinkující</a></li>
+          <li><a href="#stages" class="nav-link">Scény</a></li>
+          <li><a href="#info" class="nav-link">Praktické info</a></li>
+          <li>
+            <a href="#my-schedule" class="nav-link nav-favorites" id="navFavoritesBtn" aria-label="Můj program">
+              ⭐ Můj program <span class="badge" id="favCountBadge">0</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hlavní obsah -->
+  <main id="main-content">
+    
+    <!-- Hero sekce -->
+    <section class="hero-section" id="hero" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <p class="hero-tag">4. ročník • 25. – 27. června 2027 • Ostrava</p>
+        <h1 id="hero-title" class="hero-title">Zvuk, světlo a prostor v industriálním srdci</h1>
+        <p class="hero-lead">Připojte se ke 3 dnům nezávislé hudby, synthwave energií a ambientních oáz mezi vysokými pecemi.</p>
+        <div class="hero-actions">
+          <a href="#program" class="btn btn-primary">Prozkoumat program</a>
+          <a href="#info" class="btn btn-secondary">Praktické informace</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sekce vyhledávání -->
+    <section class="search-section" id="search-section" aria-label="Vyhledávání v programu a účinkujících">
+      <div class="container">
+        <form class="search-form" id="searchForm" role="search" onsubmit="event.preventDefault();">
+          <label for="globalSearch" class="visually-hidden">Hledat interpreta, žánr nebo pódium</label>
+          <div class="search-input-wrapper">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="search" id="globalSearch" class="search-input" placeholder="Hledat interpreta, styl nebo scénu (např. Synthwave, Echoes, Main Stage)..." autocomplete="off">
+            <button type="button" id="clearSearchBtn" class="clear-search-btn" aria-label="Vymazat vyhledávání" hidden>&times;</button>
+          </div>
+        </form>
+        <div id="searchResults" class="search-results-container" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Sekce Program (Interaktivní filtr) -->
+    <section class="section program-section" id="program" aria-labelledby="program-title">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="program-title" class="section-title">Harmonogram festivalu</h2>
+          <p class="section-subtitle">Filtrujte podle festivalového dne a scény nebo si uložte vystoupení do svého výběru.</p>
+        </div>
+
+        <!-- Filtry programu -->
+        <div class="filter-controls" role="toolbar" aria-label="Filtrování programu">
+          <!-- Přepínač dnů -->
+          <div class="filter-group days-filter" id="daysFilter" role="radiogroup" aria-label="Festivalové dny">
+            <button class="filter-btn active" data-day="all" aria-pressed="true">Všechny dny</button>
+            <button class="filter-btn" data-day="day-1" aria-pressed="false">Pátek 25. 6.</button>
+            <button class="filter-btn" data-day="day-2" aria-pressed="false">Sobota 26. 6.</button>
+            <button class="filter-btn" data-day="day-3" aria-pressed="false">Neděle 27. 6.</button>
+          </div>
+
+          <!-- Výběr scény -->
+          <div class="filter-group stage-filter-wrapper">
+            <label for="stageSelect" class="filter-label">Scéna:</label>
+            <select id="stageSelect" class="filter-select" aria-label="Filtrovat podle scény">
+              <option value="all">Všechny scény</option>
+              <option value="stage-main">Apex Main Stage</option>
+              <option value="stage-synth">Neon Haven</option>
+              <option value="stage-acoustic">Forest Sanctuary</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Kontejner pro dynamické načtení programu z data.json -->
+        <div id="programTimeline" class="program-grid" aria-live="polite">
+          <p class="loading-state">Načítám festivalový program...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sekce Účinkující -->
+    <section class="section artists-section" id="artists" aria-labelledby="artists-title">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="artists-title" class="section-title">Účinkující (60+ umělců)</h2>
+          <p class="section-subtitle">Objevte nezávislé hudebníky, světové headlinery i lokální undergroundové talenty.</p>
+        </div>
+        <div id="artistsGrid" class="artists-grid">
+          <!-- Bude dynamicky plněno z data.json -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Sekce Scény -->
+    <section class="section stages-section" id="stages" aria-labelledby="stages-title">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="stages-title" class="section-title">Místa a scény</h2>
+          <p class="section-subtitle">Tři unikátní hudební prostory zasazené do historických hal a industriálního parku.</p>
+        </div>
+        <div id="stagesList" class="stages-grid">
+          <!-- Bude dynamicky plněno z data.json -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Sekce Praktické informace & FAQ -->
+    <section class="section info-section" id="info" aria-labelledby="info-title">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="info-title" class="section-title">Praktické informace</h2>
+          <p class="section-subtitle">Všechno, co potřebujete vědět před příjezdem do areálu.</p>
+        </div>
+
+        <div class="info-grid">
+          <article class="info-card">
+            <h3>🚗 Doprava a parkování</h3>
+            <p>Využijte posílené tramvajové linky 1 a 2 na zastávku Důl Hlubina. Pro řidiče je k dispozici hlídané parkoviště P1 (kapacita 1 200 vozidel).</p>
+          </article>
+          <article class="info-card">
+            <h3>💳 Cashless platby</h3>
+            <p>V celém areálu platí 100% bezhotovostní systém. Čipový náramek lze dobít kartou, hotovostí nebo online předem bez poplatků.</p>
+          </article>
+          <article class="info-card">
+            <h3>⛺ Ubytování a stanové městečko</h3>
+            <p>Stanové městečko v přilehlém parku nabízí sprchy, úschovnu cenností i zónu s nabíječkami pro telefony.</p>
+          </article>
+        </div>
+
+        <!-- Interaktivní FAQ Akordeon -->
+        <div class="faq-container" id="faq">
+          <h3 class="faq-heading">Často kladené otázky (FAQ)</h3>
+          
+          <details class="faq-item">
+            <summary class="faq-question">Mohu na festival vzít děti nebo domácí mazlíčky?</summary>
+            <div class="faq-answer">
+              <p>Děti do 12 let mají vstup v doprovodu dospělé osoby zdarma. Doporučujeme ochranu sluchu. Vstup se psy a dalšími zvířaty není z bezpečnostních důvodů povolen.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">Bude na místě k dispozici pitná voda zdarma?</summary>
+            <div class="faq-answer">
+              <p>Ano, v areálu najdete 4 označené cisterny s pitnou vodou zdarma pro doplňování vlastních znovupoužitelných lahví.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">Jak funguje vrácení peněz z cashless náramku?</summary>
+            <div class="faq-answer">
+              <p>Nevyčerpaný zůstatek si můžete po skončení festivalu bezplatně převést zpět na svůj bankovní účet přes online portál do 14 dnů.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Patička stránky -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <div class="footer-col">
+        <span class="footer-logo">✦ AETHERIA 2027</span>
+        <p>Fiktivní studentský semestrální projekt pro předmět Webdesign.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigace</h4>
+        <ul>
+          <li><a href="#program">Program</a></li>
+          <li><a href="#artists">Účinkující</a></li>
+          <li><a href="#stages">Scény</a></li>
+          <li><a href="#info">Praktické info</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Lokalita</h4>
+        <address>
+          Industriální areál Stará Huť<br>
+          Ruská 2993, 703 00 Ostrava<br>
+          Česká republika
+        </address>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026/2027 Tým festivalu Aetheria. Všechny texty a data jsou fiktivní pro akademické účely.</p>
+    </div>
+  <!-- Data načtena z data.js pro podporu přímého otevření bez nutnosti webserveru -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
