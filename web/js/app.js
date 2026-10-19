@@ -14,7 +14,8 @@ document.addEventListener('DOMContentLoaded', () => {
     festival: {},
     stages: [],
     artists: [],
-    program: []
+    program: [],
+    highlights: []
   };
 
   const STORAGE_KEY = 'aetheria_fav_programs';
@@ -169,9 +170,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const stage = festivalData.stages.find(s => s.id === item.stage_id) || { name: item.stage_id };
       const artist = festivalData.artists.find(a => a.id === item.artist_id) || { name: 'Účinkující', genre: '' };
       const dayObj = (festivalData.festival.days || []).find(d => d.id === item.day) || { label: item.day };
+      const isHighlight = (festivalData.highlights || []).includes(item.id);
 
       return `
-        <article class="program-card ${item.highlight ? 'highlight' : ''}" data-id="${item.id}">
+        <article class="program-card ${isHighlight ? 'highlight' : ''}" data-id="${item.id}">
           <div class="card-header-line">
             <time class="program-time">${item.start_time} – ${item.end_time}</time>
             <button class="fav-btn" data-prog-id="${item.id}" aria-label="${isFav ? 'Odebrat z oblíbených' : 'Přidat do oblíbených'}">

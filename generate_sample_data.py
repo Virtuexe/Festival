@@ -258,20 +258,26 @@ slots_by_day = {
     }
 }
 
+highlights = []
+
 for day_id, stage_dict in slots_by_day.items():
     for stage_id, slot_list in stage_dict.items():
         for start_t, end_t, artist_id in slot_list:
             art = next((a for a in artists if a["id"] == artist_id), None)
             art_name = art["name"] if art else "Unknown"
+            prog_id = f"prog-{prog_counter:03d}"
+            
+            if art and art.get("category") == "headliner":
+                highlights.append(prog_id)
+
             schedule.append({
-                "id": f"prog-{prog_counter:03d}",
+                "id": prog_id,
                 "day": day_id,
                 "stage_id": stage_id,
                 "artist_id": artist_id,
                 "title": f"Vystoupení: {art_name}",
                 "start_time": start_t,
-                "end_time": end_t,
-                "highlight": art.get("category") == "headliner" if art else False
+                "end_time": end_t
             })
             prog_counter += 1
 
@@ -280,11 +286,19 @@ output_data = {
     "festival": festival_meta,
     "stages": stages,
     "artists": artists,
-    "program": schedule
+    "program": schedule,
+    "highlights": highlights
 }
 
 with open(DATA_FILE, "w", encoding="utf-8") as f:
     json.dump(output_data, f, ensure_ascii=False, indent=2)
+
+WEB_DATA_FILE = Path(__file__).parent / "web" / "js" / "data.js"
+if WEB_DATA_FILE.parent.exists():
+    with open(WEB_DATA_FILE, "w", encoding="utf-8") as f:
+        f.write("window.FESTIVAL_DATA = ")
+        json.dump(output_data, f, ensure_ascii=False, indent=2)
+        f.write(";\n")
 
 print(f"✅ data.json úspěšně vygenerován do: {DATA_FILE}")
 print(f"   - Scény: {len(stages)}")

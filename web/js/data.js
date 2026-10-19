@@ -886,8 +886,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-07",
       "title": "Vystoupení: Ghost Tape '84",
       "start_time": "14:30",
-      "end_time": "15:30",
-      "highlight": false
+      "end_time": "15:30"
     },
     {
       "id": "prog-002",
@@ -896,8 +895,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-08",
       "title": "Vystoupení: Echoes of Prague",
       "start_time": "16:00",
-      "end_time": "17:15",
-      "highlight": false
+      "end_time": "17:15"
     },
     {
       "id": "prog-003",
@@ -906,8 +904,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-03",
       "title": "Vystoupení: Kryštofův Stín",
       "start_time": "17:45",
-      "end_time": "19:00",
-      "highlight": false
+      "end_time": "19:00"
     },
     {
       "id": "prog-004",
@@ -916,8 +913,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-04",
       "title": "Vystoupení: Velvet Frequency",
       "start_time": "19:30",
-      "end_time": "20:45",
-      "highlight": false
+      "end_time": "20:45"
     },
     {
       "id": "prog-005",
@@ -926,8 +922,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-01",
       "title": "Vystoupení: The Midnight Echoes",
       "start_time": "21:30",
-      "end_time": "23:00",
-      "highlight": true
+      "end_time": "23:00"
     },
     {
       "id": "prog-006",
@@ -936,8 +931,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-06",
       "title": "Vystoupení: Brutální Poctivost",
       "start_time": "23:30",
-      "end_time": "01:00",
-      "highlight": false
+      "end_time": "01:00"
     },
     {
       "id": "prog-007",
@@ -946,8 +940,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-41",
       "title": "Vystoupení: Neonové Slzy",
       "start_time": "15:30",
-      "end_time": "16:30",
-      "highlight": false
+      "end_time": "16:30"
     },
     {
       "id": "prog-008",
@@ -956,8 +949,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-19",
       "title": "Vystoupení: Vlna Zvuku",
       "start_time": "17:00",
-      "end_time": "18:15",
-      "highlight": false
+      "end_time": "18:15"
     },
     {
       "id": "prog-009",
@@ -966,8 +958,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-18",
       "title": "Vystoupení: Hyperdrive Kid",
       "start_time": "18:45",
-      "end_time": "20:00",
-      "highlight": false
+      "end_time": "20:00"
     },
     {
       "id": "prog-010",
@@ -976,8 +967,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-13",
       "title": "Vystoupení: Kód 404",
       "start_time": "20:30",
-      "end_time": "21:45",
-      "highlight": false
+      "end_time": "21:45"
     },
     {
       "id": "prog-011",
@@ -986,8 +976,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-11",
       "title": "Vystoupení: CyberPulse",
       "start_time": "22:15",
-      "end_time": "23:45",
-      "highlight": true
+      "end_time": "23:45"
     },
     {
       "id": "prog-012",
@@ -996,8 +985,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-14",
       "title": "Vystoupení: SubZero Bass",
       "start_time": "00:15",
-      "end_time": "02:00",
-      "highlight": false
+      "end_time": "02:00"
     },
     {
       "id": "prog-013",
@@ -1006,8 +994,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-51",
       "title": "Vystoupení: Bassline Architects",
       "start_time": "02:15",
-      "end_time": "04:00",
-      "highlight": false
+      "end_time": "04:00"
     },
     {
       "id": "prog-014",
@@ -1016,8 +1003,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-40",
       "title": "Vystoupení: Polární Liška",
       "start_time": "13:30",
-      "end_time": "14:30",
-      "highlight": false
+      "end_time": "14:30"
     },
     {
       "id": "prog-015",
@@ -1026,8 +1012,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-28",
       "title": "Vystoupení: Harmonic Zen",
       "start_time": "15:00",
-      "end_time": "16:00",
-      "highlight": false
+      "end_time": "16:00"
     },
     {
       "id": "prog-016",
@@ -1036,8 +1021,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-21",
       "title": "Vystoupení: Elowen Green",
       "start_time": "16:30",
-      "end_time": "17:30",
-      "highlight": false
+      "end_time": "17:30"
     },
     {
       "id": "prog-017",
@@ -1046,8 +1030,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-24",
       "title": "Vystoupení: Klára & Klavír",
       "start_time": "18:00",
-      "end_time": "19:15",
-      "highlight": false
+      "end_time": "19:15"
     },
     {
       "id": "prog-018",
@@ -1056,8 +1039,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-26",
       "title": "Vystoupení: Nomad Strings",
       "start_time": "19:45",
-      "end_time": "21:00",
-      "highlight": false
+      "end_time": "21:00"
     },
     {
       "id": "prog-019",
@@ -1066,8 +1048,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-29",
       "title": "Vystoupení: Coffee & Cassettes",
       "start_time": "21:30",
-      "end_time": "22:45",
-      "highlight": false
+      "end_time": "22:45"
     },
     {
       "id": "prog-020",
@@ -1076,8 +1057,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-25",
       "title": "Vystoupení: Breeze Whispers",
       "start_time": "23:15",
-      "end_time": "00:30",
-      "highlight": false
+      "end_time": "00:30"
     },
     {
       "id": "prog-021",
@@ -1086,8 +1066,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-48",
       "title": "Vystoupení: Digital Sunset",
       "start_time": "14:00",
-      "end_time": "15:00",
-      "highlight": false
+      "end_time": "15:00"
     },
     {
       "id": "prog-022",
@@ -1096,8 +1075,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-05",
       "title": "Vystoupení: Luna & The Astronauts",
       "start_time": "15:30",
-      "end_time": "16:45",
-      "highlight": false
+      "end_time": "16:45"
     },
     {
       "id": "prog-023",
@@ -1106,8 +1084,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-10",
       "title": "Vystoupení: Divočina v Nás",
       "start_time": "17:15",
-      "end_time": "18:30",
-      "highlight": false
+      "end_time": "18:30"
     },
     {
       "id": "prog-024",
@@ -1116,8 +1093,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-31",
       "title": "Vystoupení: Basement Echo",
       "start_time": "19:00",
-      "end_time": "20:15",
-      "highlight": false
+      "end_time": "20:15"
     },
     {
       "id": "prog-025",
@@ -1126,8 +1102,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-09",
       "title": "Vystoupení: Silent Horizon",
       "start_time": "20:45",
-      "end_time": "22:00",
-      "highlight": false
+      "end_time": "22:00"
     },
     {
       "id": "prog-026",
@@ -1136,8 +1111,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-02",
       "title": "Vystoupení: Aurora Borealis Club",
       "start_time": "22:30",
-      "end_time": "00:00",
-      "highlight": true
+      "end_time": "00:00"
     },
     {
       "id": "prog-027",
@@ -1146,8 +1120,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-36",
       "title": "Vystoupení: Monolith Sound",
       "start_time": "00:30",
-      "end_time": "01:45",
-      "highlight": false
+      "end_time": "01:45"
     },
     {
       "id": "prog-028",
@@ -1156,8 +1129,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-32",
       "title": "Vystoupení: Prisma V",
       "start_time": "16:30",
-      "end_time": "17:45",
-      "highlight": false
+      "end_time": "17:45"
     },
     {
       "id": "prog-029",
@@ -1166,8 +1138,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-15",
       "title": "Vystoupení: Plasma Wave",
       "start_time": "18:15",
-      "end_time": "19:30",
-      "highlight": false
+      "end_time": "19:30"
     },
     {
       "id": "prog-030",
@@ -1176,8 +1147,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-12",
       "title": "Vystoupení: Vector Shift",
       "start_time": "20:00",
-      "end_time": "21:15",
-      "highlight": false
+      "end_time": "21:15"
     },
     {
       "id": "prog-031",
@@ -1186,8 +1156,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-17",
       "title": "Vystoupení: Aura Protocol",
       "start_time": "21:45",
-      "end_time": "23:00",
-      "highlight": false
+      "end_time": "23:00"
     },
     {
       "id": "prog-032",
@@ -1196,8 +1165,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-16",
       "title": "Vystoupení: Neural Drift",
       "start_time": "23:30",
-      "end_time": "01:00",
-      "highlight": false
+      "end_time": "01:00"
     },
     {
       "id": "prog-033",
@@ -1206,8 +1174,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-20",
       "title": "Vystoupení: Solar Flare",
       "start_time": "01:15",
-      "end_time": "02:45",
-      "highlight": false
+      "end_time": "02:45"
     },
     {
       "id": "prog-034",
@@ -1216,8 +1183,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-43",
       "title": "Vystoupení: Zero Latency",
       "start_time": "03:00",
-      "end_time": "04:30",
-      "highlight": false
+      "end_time": "04:30"
     },
     {
       "id": "prog-035",
@@ -1226,8 +1192,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-61",
       "title": "Vystoupení: Morning Sunrise Yoga",
       "start_time": "11:00",
-      "end_time": "12:15",
-      "highlight": false
+      "end_time": "12:15"
     },
     {
       "id": "prog-036",
@@ -1236,8 +1201,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-22",
       "title": "Vystoupení: Marek Hladík Trio",
       "start_time": "13:30",
-      "end_time": "14:45",
-      "highlight": false
+      "end_time": "14:45"
     },
     {
       "id": "prog-037",
@@ -1246,8 +1210,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-27",
       "title": "Vystoupení: Tiché Údolí",
       "start_time": "15:15",
-      "end_time": "16:30",
-      "highlight": false
+      "end_time": "16:30"
     },
     {
       "id": "prog-038",
@@ -1256,8 +1219,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-30",
       "title": "Vystoupení: Symphonia Nova",
       "start_time": "17:00",
-      "end_time": "18:15",
-      "highlight": false
+      "end_time": "18:15"
     },
     {
       "id": "prog-039",
@@ -1266,8 +1228,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-35",
       "title": "Vystoupení: Vojtěch a Kytara",
       "start_time": "18:45",
-      "end_time": "20:00",
-      "highlight": false
+      "end_time": "20:00"
     },
     {
       "id": "prog-040",
@@ -1276,8 +1237,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-23",
       "title": "Vystoupení: Deep Forest Drone",
       "start_time": "20:30",
-      "end_time": "21:45",
-      "highlight": false
+      "end_time": "21:45"
     },
     {
       "id": "prog-041",
@@ -1286,8 +1246,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-39",
       "title": "Vystoupení: Urban Shaman",
       "start_time": "22:15",
-      "end_time": "23:30",
-      "highlight": false
+      "end_time": "23:30"
     },
     {
       "id": "prog-042",
@@ -1296,8 +1255,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-33",
       "title": "Vystoupení: Světelný Kužel",
       "start_time": "15:00",
-      "end_time": "16:15",
-      "highlight": false
+      "end_time": "16:15"
     },
     {
       "id": "prog-043",
@@ -1306,8 +1264,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-42",
       "title": "Vystoupení: The Rusty Spiders",
       "start_time": "16:45",
-      "end_time": "18:00",
-      "highlight": false
+      "end_time": "18:00"
     },
     {
       "id": "prog-044",
@@ -1316,8 +1273,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-49",
       "title": "Vystoupení: Červený Trpaslík Sound",
       "start_time": "18:30",
-      "end_time": "19:45",
-      "highlight": false
+      "end_time": "19:45"
     },
     {
       "id": "prog-045",
@@ -1326,8 +1282,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-50",
       "title": "Vystoupení: The Glass Mirrors",
       "start_time": "20:15",
-      "end_time": "21:30",
-      "highlight": false
+      "end_time": "21:30"
     },
     {
       "id": "prog-046",
@@ -1336,8 +1291,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-60",
       "title": "Vystoupení: Finální Akord",
       "start_time": "22:00",
-      "end_time": "23:45",
-      "highlight": true
+      "end_time": "23:45"
     },
     {
       "id": "prog-047",
@@ -1346,8 +1300,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-54",
       "title": "Vystoupení: Půlnoční Blesk",
       "start_time": "00:15",
-      "end_time": "01:30",
-      "highlight": false
+      "end_time": "01:30"
     },
     {
       "id": "prog-048",
@@ -1356,8 +1309,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-62",
       "title": "Vystoupení: DJ Starlight",
       "start_time": "14:30",
-      "end_time": "15:30",
-      "highlight": false
+      "end_time": "15:30"
     },
     {
       "id": "prog-049",
@@ -1366,8 +1318,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-34",
       "title": "Vystoupení: Glitch Maiden",
       "start_time": "16:00",
-      "end_time": "17:15",
-      "highlight": false
+      "end_time": "17:15"
     },
     {
       "id": "prog-050",
@@ -1376,8 +1327,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-46",
       "title": "Vystoupení: Kvantový Skok",
       "start_time": "17:45",
-      "end_time": "19:00",
-      "highlight": false
+      "end_time": "19:00"
     },
     {
       "id": "prog-051",
@@ -1386,8 +1336,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-53",
       "title": "Vystoupení: Midnight Driver",
       "start_time": "19:30",
-      "end_time": "20:45",
-      "highlight": false
+      "end_time": "20:45"
     },
     {
       "id": "prog-052",
@@ -1396,8 +1345,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-37",
       "title": "Vystoupení: Liquid Groove",
       "start_time": "21:15",
-      "end_time": "22:30",
-      "highlight": false
+      "end_time": "22:30"
     },
     {
       "id": "prog-053",
@@ -1406,8 +1354,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-59",
       "title": "Vystoupení: Acid Rain Project",
       "start_time": "23:00",
-      "end_time": "00:30",
-      "highlight": false
+      "end_time": "00:30"
     },
     {
       "id": "prog-054",
@@ -1416,8 +1363,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-57",
       "title": "Vystoupení: Kolektiv 99",
       "start_time": "00:45",
-      "end_time": "02:15",
-      "highlight": false
+      "end_time": "02:15"
     },
     {
       "id": "prog-055",
@@ -1426,8 +1372,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-61",
       "title": "Vystoupení: Morning Sunrise Yoga",
       "start_time": "12:00",
-      "end_time": "13:00",
-      "highlight": false
+      "end_time": "13:00"
     },
     {
       "id": "prog-056",
@@ -1436,8 +1381,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-44",
       "title": "Vystoupení: Pavel Vlasák",
       "start_time": "13:30",
-      "end_time": "14:45",
-      "highlight": false
+      "end_time": "14:45"
     },
     {
       "id": "prog-057",
@@ -1446,8 +1390,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-45",
       "title": "Vystoupení: Velvet Bloom",
       "start_time": "15:15",
-      "end_time": "16:30",
-      "highlight": false
+      "end_time": "16:30"
     },
     {
       "id": "prog-058",
@@ -1456,8 +1399,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-47",
       "title": "Vystoupení: Modré Hory Echo",
       "start_time": "17:00",
-      "end_time": "18:15",
-      "highlight": false
+      "end_time": "18:15"
     },
     {
       "id": "prog-059",
@@ -1466,8 +1408,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-52",
       "title": "Vystoupení: Tereza a Violoncello",
       "start_time": "18:45",
-      "end_time": "20:00",
-      "highlight": false
+      "end_time": "20:00"
     },
     {
       "id": "prog-060",
@@ -1476,8 +1417,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-55",
       "title": "Vystoupení: Echo Chamber",
       "start_time": "20:30",
-      "end_time": "21:45",
-      "highlight": false
+      "end_time": "21:45"
     },
     {
       "id": "prog-061",
@@ -1486,8 +1426,7 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-58",
       "title": "Vystoupení: Acoustic Canvas",
       "start_time": "22:15",
-      "end_time": "23:30",
-      "highlight": false
+      "end_time": "23:30"
     },
     {
       "id": "prog-062",
@@ -1496,8 +1435,13 @@ window.FESTIVAL_DATA = {
       "artist_id": "art-56",
       "title": "Vystoupení: Vesmírný Prach",
       "start_time": "23:45",
-      "end_time": "01:00",
-      "highlight": false
+      "end_time": "01:00"
     }
+  ],
+  "highlights": [
+    "prog-005",
+    "prog-011",
+    "prog-026",
+    "prog-046"
   ]
 };
