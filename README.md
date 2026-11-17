@@ -1,49 +1,54 @@
-# Projekt Webdesign – Fiktivní Festival
+# Aetheria Festival 2027 – Semestrální projekt Webdesign
 
-Tento repozitář slouží pro týmový semestrální projekt webu fiktivního festivalu.
+Týmový semestrální projekt fiktivního multižánrového hudebního festivalu **Aetheria Festival 2027** (Industriální areál Stará Huť, Ostrava).
 
-## 📌 Rychlý přehled pro Cvičení 2
-
-Na 2. cvičení se odevzdává a prezentuje:
-1. **`project-specification.md`** – Projektová specifikace (identita, účel, cílové skupiny, informační architektura, min. 3 scénáře, AI protokol).
-2. **`data.json`** – Datová základna (min. 3 dny, min. 2 scény, min. 60 účinkujících, min. 60 programových položek).
-
-> **Důležité pravidlo:** První a druhý výstup jsou závazným východiskem projektu! Pozdější změny jsou povoleny max. do cca 15 % a musí být řádně zdůvodněny validací/review.
+- **Tým:** Matyáš Přibyl, Vojtěch Lisec, Jáchym Bláha, Štěpán Petráš
+- **Cvičení:** ST 17:30 (sudý týden)
 
 ---
 
-## 🗂 Struktura projektu
+## 🚀 Jak aplikaci nejjednodušeji zapnout (Spuštění bez instalace)
 
-```text
-.
-├── project-specification.md   # [CV2] Specifikace festivalu, UX a IA
-├── data.json                  # [CV2] Konzistentní databáze festivalu (min. 60 účinkujících, 60 položek)
-├── validate_data.py           # Pomocný skript pro validaci data.json (kontrola počtů a relací)
-├── documentation.md           # Šablona pro finální souhrnnou dokumentaci
-├── prototype/                 # [CV3] Složka pro low/mid-fidelity prototyp
-│   └── README.md
-├── web/                       # [CV4+] Složka samotného client-side webu
-│   ├── index.html
-│   ├── css/
-│   ├── js/
-│   └── images/
-└── review/                    # [CV5-6] Podklady pro cross-review
-    └── received-review.md
+Web je vytvořen jako **čistě client-side aplikace** (HTML + CSS + Vanilla JS) a má data předpřipravená v `web/js/data.js` (synchronizovaná s `data.json`), takže **nepotřebuje žádný server ani instalaci**:
+
+### Způsob 1: Dvojklikem v Průzkumníku Windows (Nejrychlejší)
+1. Dvakrát klikněte na soubor **`spustit-web.bat`** (nebo přímo na **`web/index.html`** či **`index.html`** v hlavní složce).
+2. Web se okamžitě otevře ve vašem výchozím prohlížeči se všemi 62 účinkujícími, filtry, vyhledáváním a ukládáním do *Mého programu*.
+3. Pokud chcete ukázat drátěný low/mid-fidelity wireframe prototyp, otevřete **`prototype/index.html`**.
+
+### Způsob 2: Přes lokální HTTP server (volitelné, např. v terminálu nebo VS Code)
+Pokud chcete aplikaci spustit přes `http://localhost:8000`:
+```powershell
+python -m http.server 8000
 ```
+Poté v prohlížeči otevřete: `http://localhost:8000/web/`
 
 ---
 
-## ✅ Checklist pro odevzdání na Cvičení 2
+## 📦 Co je připraveno na Cvičení 3 (Odevzdání a prezentace)
 
-- [ ] Vybrat a domluvit si fiktivní festival (název, téma, styl – nesmí být 1:1 kopií existujícího).
-- [ ] Vyplnit všechny sekce v `project-specification.md` (nahradit všechny `TODO` bloky).
-- [ ] Vytvořit konzistentní `data.json`:
-  - [ ] Minimálně 3 festivalové dny
-  - [ ] Minimálně 2 scény/místa
-  - [ ] Minimálně 60 unikátních účinkujících
-  - [ ] Minimálně 60 programových položek
-  - [ ] Validní vazby (každé vystoupení odkazuje na existujícího účinkujícího a scénu)
-- [ ] Spustit kontrolu dat: `python validate_data.py` (musí projít bez chyb).
-- [ ] Zkontrolovat minimálně 3 klíčové uživatelské scénáře v `project-specification.md`.
-- [ ] Vyplnit kapitolu o použití AI (k čemu použito, prompt, jak ověřeno, co zamítnuto).
-- [ ] Odevzdat soubory do Moodlu před začátkem cvičení.
+Podle požadavků v Moodlu jsou pro **Cvičení 3** připraveny tyto soubory:
+1. **`web/` (`web/index.html`, `web/css/style.css`, `web/js/app.js`, `web/js/data.js`)** – Plně funkční, responzivní (*mobile-first*) vibe-kódovaný základ a interaktivní prototyp webu.
+2. **`prototype/index.html`** – Klikatelný mid-fidelity wireframe prototyp s přepínačem do plné verze.
+3. **`progress-02.md`** – Požadovaná dokumentace pro Cvičení 3:
+   - seznam 5 navržených interaktivních funkcí,
+   - vazba funkcí na uživatelské potřeby a persony,
+   - popis způsobu ověření a testování scénářů,
+   - protokol o použití AI a 5 konkrétních chybách AI, které jsme odhalili a opravili.
+4. **`project-specification.md`** a **`data.json`** – Výchozí specifikace (upravená s přehlednou tabulkou identity a AI sekcí) a validovaná datová základna (3 dny, 3 scény, 62 interpretů, 62 vystoupení).
+
+---
+
+## 🎯 Rychlý tahák na prezentaci u Cvičení 3 (3–5 minut)
+
+1. **Průchod Scénářem 1 (Uložení koncertu do Mého programu):**
+   - V sekci **Harmonogram festivalu** klikněte na **Pátek 25. 6.** a vyberte scénu **Apex Main Stage**.
+   - U headlinera **The Midnight Echoes (21:30 – 23:00)** klikněte na tlačítko **☆ Uložit**.
+   - V horní liště i na tlačítku **⭐ Jen můj program (1)** naskočí jednička; kliknutím na něj zobrazíte uložený osobní harmonogram.
+2. **Průchod Scénářem 2 (Rychlé vyhledání interpreta do 5 sekund):**
+   - Do vyhledávacího pole nahoře napište **`CyberPulse`** (nebo klikněte na rychlý tip `CyberPulse` pod vyhledáváním).
+   - Okamžitě se zobrazí výsledek: **CyberPulse — 📅 Pátek 25. 6., 🕒 22:15 – 23:45, 🎪 Scéna: Neon Haven (Krytá hala)** včetně tlačítka pro uložení a otevření detailu.
+3. **Ukázka dalších interaktivních funkcí a mobile-first responzivity:**
+   - Klikněte na libovolného interpreta pro otevření **kontextového modálního detailu (`<dialog>`)**.
+   - V sekci **Účinkující (62 umělců)** ukažte žánrové filtry (*Headlineři*, *Synthwave & Elektronika*, *CZ & SK scéna*).
+   - Zužte okno prohlížeče (nebo v DevTools `F12` přepněte na mobilní zobrazení) a ukažte responzivní **hamburger menu** a mobilní karty.

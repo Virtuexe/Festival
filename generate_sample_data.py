@@ -300,6 +300,65 @@ if WEB_DATA_FILE.parent.exists():
         json.dump(output_data, f, ensure_ascii=False, indent=2)
         f.write(";\n")
 
+# Generování ilustračních fotek interpretů do web/images/artists/
+try:
+    import math
+    from PIL import Image, ImageDraw, ImageFont
+    out_dir = Path(__file__).parent / "web" / "images" / "artists"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    palettes = [
+        ((30, 41, 59), (79, 70, 229), (199, 210, 254)),
+        ((15, 41, 66), (2, 132, 199), (186, 230, 253)),
+        ((46, 26, 71), (147, 51, 234), (233, 213, 255)),
+        ((19, 46, 40), (5, 150, 105), (167, 243, 208)),
+        ((59, 24, 47), (219, 39, 119), (251, 207, 232)),
+        ((54, 34, 20), (217, 119, 6), (253, 230, 138)),
+    ]
+    generated_img_count = 0
+    for idx, art in enumerate(artists):
+        img_path = out_dir / f"{art['id']}.jpg"
+        if img_path.exists():
+            continue
+        w, h = 640, 360
+        bg1, bg2, accent = palettes[idx % len(palettes)]
+        img = Image.new("RGB", (w, h), bg1)
+        draw = ImageDraw.Draw(img)
+        for y in range(h):
+            t = y / h
+            r = int(bg1[0] * (1 - t) + bg2[0] * t)
+            g = int(bg1[1] * (1 - t) + bg2[1] * t)
+            b = int(bg1[2] * (1 - t) + bg2[2] * t)
+            draw.line([(0, y), (w, y)], fill=(r, g, b))
+        cx = int(w * (0.76 if idx % 2 == 0 else 0.24))
+        cy = int(h * 0.42)
+        for radius in range(36, 220, 36):
+            draw.ellipse([cx - radius, cy - radius, cx + radius, cy + radius], outline=accent, width=2)
+        for bx in range(36, w - 36, 16):
+            bh = int(14 + 28 * abs(math.sin((bx + idx * 17) * 0.09)))
+            draw.rectangle([bx, h - bh - 18, bx + 8, h - 18], fill=accent)
+        words = [wd for wd in art["name"].split() if wd[0].isalnum()]
+        initials = "".join(wd[0].upper() for wd in words[:2]) or "AF"
+        draw.rounded_rectangle([36, 32, 112, 108], radius=16, fill=(255, 255, 255), outline=accent, width=3)
+        try:
+            f_big = ImageFont.truetype("arialbd.ttf", 32)
+            f_title = ImageFont.truetype("arialbd.ttf", 28)
+            f_sub = ImageFont.truetype("arial.ttf", 18)
+        except Exception:
+            f_big = ImageFont.load_default()
+            f_title = ImageFont.load_default()
+            f_sub = ImageFont.load_default()
+        draw.text((52, 48), initials, fill=bg1, font=f_big)
+        draw.text((36, 134), art["name"], fill=(255, 255, 255), font=f_title)
+        draw.text((36, 174), f"{art['genre']}  •  {art['country']}", fill=accent, font=f_sub)
+        if art.get("category") == "headliner":
+            draw.rounded_rectangle([w - 165, 32, w - 36, 68], radius=8, fill=accent)
+            draw.text((w - 150, 40), "HEADLINER", fill=bg1, font=f_sub)
+        img.save(img_path, quality=86)
+        generated_img_count += 1
+    print(f"   - Doplněno {generated_img_count} chybějících fotek interpretů do {out_dir}")
+except Exception as e:
+    print("Poznámka: Generování obrázků přeskočeno:", e)
+
 print(f"✅ data.json úspěšně vygenerován do: {DATA_FILE}")
 print(f"   - Scény: {len(stages)}")
 print(f"   - Dny: {len(festival_meta['days'])}")

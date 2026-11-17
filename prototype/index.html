@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UX Prototyp & Wireframe | Aetheria Festival 2027 (Cvičení 3)</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --border-strong: #64748b;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .proto-banner {
+      background: #0f172a;
+      color: #fff;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+    }
+    .proto-banner a {
+      background: #3b82f6;
+      color: #fff;
+      text-decoration: none;
+      padding: 0.45rem 1rem;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .proto-banner a:hover { background: #2563eb; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 1.25rem; }
+    .wire-header {
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+    .wire-nav { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .wire-nav a, .wire-btn {
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.4rem 0.8rem;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .wire-btn.active { background: var(--text); color: #fff; }
+    .wire-box {
+      background: var(--surface);
+      border: 2px dashed var(--border-strong);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .wire-label {
+      display: inline-block;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.15rem 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .wire-card {
+      border: 1.5px solid var(--border-strong);
+      padding: 1rem;
+      background: #f8fafc;
+    }
+    .scenario-bar {
+      background: #dbeafe;
+      border: 2px solid #2563eb;
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    @media (min-width: 768px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="proto-banner">
+    <div>
+      <strong>📐 Cvičení 3 – Mid-Fidelity Wireframe / Prototyp</strong> (informační hierarchie a průchod scénáři)
+    </div>
+    <a href="../web/index.html">🚀 Otevřít plnou interaktivní verzi webu (web/index.html) →</a>
+  </div>
+
+  <div class="container">
+    <div class="scenario-bar">
+      <strong>Průchod klíčovými scénáři (Cvičení 3):</strong>
+      <ul style="margin-left: 1.25rem; margin-top: 0.35rem; font-size: 0.9rem;">
+        <li><strong>Scénář 1 (Uložení koncertu):</strong> Filtrujte <em>Pátek 25. 6.</em> + <em>Apex Main Stage</em> → u kapely <em>The Midnight Echoes (21:30–23:00)</em> klikněte na <code>☆ Uložit</code> → počítadlo <em>Můj program</em> se zvýší na 1.</li>
+        <li><strong>Scénář 2 (Rychlé vyhledání):</strong> Zadejte do vyhledávání <code>CyberPulse</code> → okamžitě se zobrazí <em>Pátek 25. 6., 22:15–23:45, scéna Neon Haven</em>.</li>
+      </ul>
+    </div>
+
+    <!-- Hlavička -->
+    <header class="wire-header">
+      <div><strong>[LOGO] AETHERIA 2027</strong></div>
+      <nav class="wire-nav" aria-label="Wireframe navigace">
+        <a href="#wf-search">Vyhledávání</a>
+        <a href="#wf-program">Program</a>
+        <a href="#wf-artists">Účinkující (62)</a>
+        <a href="#wf-stages">Scény (3)</a>
+        <a href="#wf-info">Praktické info</a>
+        <button type="button" class="wire-btn" id="wfFavToggle">⭐ Můj program (<span id="wfFavCount">0</span>)</button>
+      </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="wire-box">
+      <span class="wire-label">Sekce 1: Hero Banner (Mobile-First)</span>
+      <h1>Aetheria Festival 2027 – 25.–27. 6. 2027, Ostrava</h1>
+      <p style="color: var(--muted); margin: 0.5rem 0 1rem;">3 dny • 3 scény • 62 interpretů • Industriální areál Stará Huť</p>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="#wf-program" class="wire-btn active">Prozkoumat program</a>
+        <a href="#wf-info" class="wire-btn">Praktické informace</a>
+      </div>
+    </section>
+
+    <!-- Funkce 1: Vyhledávání (Scénář 2) -->
+    <section class="wire-box" id="wf-search">
+      <span class="wire-label">Interaktivní funkce 1: Okamžité vyhledávání (Scénář 2)</span>
+      <h2>Vyhledat interpreta, žánr nebo scénu</h2>
+      <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <input type="search" id="wfSearchInput" placeholder="Zadejte např. CyberPulse..." style="padding: 0.5rem; flex: 1; min-width: 220px; border: 1.5px solid var(--border-strong);">
+        <button type="button" class="wire-btn" onclick="document.getElementById('wfSearchInput').value='CyberPulse'; document.getElementById('wfSearchInput').dispatchEvent(new Event('input'));">Vyzkoušet: „CyberPulse“</button>
+      </div>
+      <div id="wfSearchResults" style="margin-top: 0.75rem;"></div>
+    </section>
+
+    <!-- Funkce 2 & 3: Filtr programu + Můj program (Scénář 1) -->
+    <section class="wire-box" id="wf-program">
+      <span class="wire-label">Interaktivní funkce 2 & 3: Filtr programu + Osobní program (Scénář 1)</span>
+      <h2>Harmonogram vystoupení</h2>
+      <div style="margin: 0.75rem 0; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+        <button type="button" class="wire-btn active" data-day="all">Všechny dny</button>
+        <button type="button" class="wire-btn" data-day="day-1">Pátek 25. 6.</button>
+        <button type="button" class="wire-btn" data-day="day-2">Sobota 26. 6.</button>
+        <button type="button" class="wire-btn" data-day="day-3">Neděle 27. 6.</button>
+        <select id="wfStageSelect" style="padding: 0.4rem; border: 1.5px solid var(--border-strong);">
+          <option value="all">Všechny scény</option>
+          <option value="stage-main">Apex Main Stage</option>
+          <option value="stage-synth">Neon Haven (Krytá hala)</option>
+          <option value="stage-acoustic">Forest Sanctuary</option>
+        </select>
+      </div>
+      <div id="wfProgramGrid" class="grid-3"></div>
+    </section>
+
+    <!-- Scény a Praktické info -->
+    <section class="wire-box" id="wf-info">
+      <span class="wire-label">Sekce: Praktické informace & FAQ (Scénář 3)</span>
+      <h2>Praktické informace pro návštěvníky</h2>
+      <div class="grid-3">
+        <div class="wire-card">
+          <h3>🚗 Doprava a parkování P1</h3>
+          <p>Hlídané parkoviště P1 u severní brány (ul. Ruská, kapacita 1 200 aut). Tramvaje č. 1 a 2 na zastávku Důl Hlubina.</p>
+        </div>
+        <div class="wire-card">
+          <h3>💳 100% Cashless systém</h3>
+          <p>V areálu se platí výhradně čipovým náramkem. Dobíjení online nebo na 6 Top-Up místech kartou i hotovostí.</p>
+        </div>
+        <div class="wire-card">
+          <h3>⛺ Stanové městečko</h3>
+          <p>Kapacita 2 500 míst v parku u Ostravice, sprchy, uzamykatelné skříňky s nabíječkami.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../web/js/data.js"></script>
+  <script>
+    (function() {
+      const data = window.FESTIVAL_DATA || { program: [], artists: [], stages: [], festival: { days: [] } };
+      const STORAGE_KEY = 'aetheria_fav_programs';
+      let favs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      let dayFilter = 'all';
+      let stageFilter = 'all';
+      let onlyFavs = false;
+
+      const wfProgramGrid = document.getElementById('wfProgramGrid');
+      const wfFavCount = document.getElementById('wfFavCount');
+      const wfFavToggle = document.getElementById('wfFavToggle');
+      const wfStageSelect = document.getElementById('wfStageSelect');
+      const wfSearchInput = document.getElementById('wfSearchInput');
+      const wfSearchResults = document.getElementById('wfSearchResults');
+
+      function render() {
+        wfFavCount.textContent = favs.length;
+        wfFavToggle.classList.toggle('active', onlyFavs);
+        let items = data.program.filter(p => {
+          if (dayFilter !== 'all' && p.day !== dayFilter) return false;
+          if (stageFilter !== 'all' && p.stage_id !== stageFilter) return false;
+          if (onlyFavs && !favs.includes(p.id)) return false;
+          return true;
+        });
+
+        wfProgramGrid.innerHTML = items.slice(0, 12).map(p => {
+          const art = data.artists.find(a => a.id === p.artist_id) || { name: p.artist_id, genre: '' };
+          const st = data.stages.find(s => s.id === p.stage_id) || { name: p.stage_id };
+          const day = (data.festival.days || []).find(d => d.id === p.day) || { label: p.day };
+          const isFav = favs.includes(p.id);
+          return `
+            <div class="wire-card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>${p.start_time} – ${p.end_time}</strong>
+                <button type="button" class="wire-btn ${isFav ? 'active' : ''}" data-fav="${p.id}">
+                  ${isFav ? '⭐ Uloženo' : '☆ Uložit'}
+                </button>
+              </div>
+              <h3 style="margin: 0.4rem 0;">${art.name}</h3>
+              <div style="font-size: 0.85rem; color: var(--muted);">
+                ${day.label} • ${st.name}<br>${art.genre}
+              </div>
+            </div>
+          `;
+        }).join('') || '<p>Žádné položky pro vybraný filtr.</p>';
+
+        wfProgramGrid.querySelectorAll('[data-fav]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-fav');
+            favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(favs));
+            render();
+          });
+        });
+      }
+
+      document.querySelectorAll('[data-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-day]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          dayFilter = btn.getAttribute('data-day');
+          onlyFavs = false;
+          render();
+        });
+      });
+
+      wfStageSelect.addEventListener('change', (e) => {
+        stageFilter = e.target.value;
+        render();
+      });
+
+      wfFavToggle.addEventListener('click', () => {
+        onlyFavs = !onlyFavs;
+        render();
+      });
+
+      wfSearchInput.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        if (!q) { wfSearchResults.innerHTML = ''; return; }
+        const matches = data.program.filter(p => {
+          const art = data.artists.find(a => a.id === p.artist_id);
+          return art && (art.name.toLowerCase().includes(q) || art.genre.toLowerCase().includes(q));
+        });
+        wfSearchResults.innerHTML = matches.map(p => {
+          const art = data.artists.find(a => a.id === p.artist_id);
+          const st = data.stages.find(s => s.id === p.stage_id);
+          const day = (data.festival.days || []).find(d => d.id === p.day);
+          return `<div class="wire-card" style="margin-top:0.5rem;">
+            <strong>${art.name}</strong> (${art.genre}) — 📅 <strong>${day.label}</strong>, 🕒 <strong>${p.start_time}–${p.end_time}</strong>, 🎪 Scéna: <strong>${st.name}</strong>
+          </div>`;
+        }).join('') || '<p>Nic nenalezeno.</p>';
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
+

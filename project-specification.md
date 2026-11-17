@@ -103,3 +103,4 @@ Kompletní strukturovaná data jsou uložena v souboru `data.json`.
 - Rozsah: 3 festivalové dny, 3 scény, 62 interpretů, 62 programových položek bez kolizí.
 - Entity: festival, místa/scény, účinkující, programové položky.
 - Konzistence: všechny vazby mezi programem, účinkujícími a scénami jsou jednoznačné a otestované.
+
