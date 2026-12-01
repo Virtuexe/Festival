@@ -1,13 +1,11 @@
 /**
  * Festivalový webový skript (Client-side) – Aetheria Festival 2027
  * Spravuje:
- *  1. Vždy viditelnou hlavičku a aktivní stav sekcí (Harmonogram / Účinkující / Scény)
- *  2. Načtení dat z data.js / data.json
- *  3. Řádkový harmonogram s filtry dne, scény, zvýrazněním vybraného koncertu a řazením po půlnoci
- *  4. Okamžité vyhledávání s přímým zobrazením dne, času a scény
- *  5. Osobní program (Můj program) v localStorage s aktivním dialogem pro řešení kolizí
- *  6. Kontextové okýnko (<dialog>) s fotkou a infem po kliknutí na libovolný koncert nebo interpreta
- *  7. Filtrování 62 účinkujících podle žánru/kategorie
+ *  1. Přepínání pohledů (Harmonogram / Účinkující / Scény) z horní lišty
+ *  2. Dynamickou změnu obsahu filtru podle aktuálně zobrazené sekce
+ *  3. Přímé vyhledávání v aktivní sekci se žlutým zvýrazněním shody
+ *  4. Osobní program (Můj program) v localStorage s aktivním dialogem pro řešení kolizí
+ *  5. Kontextové okýnko (<dialog>) s fotkou a infem po kliknutí na libovolný koncert nebo interpreta
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -30,23 +28,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- Elementy DOM ---
   const mainNav = document.getElementById('main-nav');
+  const programSection = document.getElementById('program');
+  const artistsSection = document.getElementById('artists');
+  const stagesSection = document.getElementById('stages');
   const favCountBadge = document.getElementById('favCountBadge');
-  const programFavCount = document.getElementById('programFavCount');
-  const programFavFilterBtn = document.getElementById('programFavFilterBtn');
-  const resetFiltersBtn = document.getElementById('resetFiltersBtn');
   const programStatusBar = document.getElementById('programStatusBar');
+  const artistsStatusBar = document.getElementById('artistsStatusBar');
   const collisionBanner = document.getElementById('collisionBanner');
   const programTimeline = document.getElementById('programTimeline');
-  const stageFilterWrapper = document.getElementById('stageFilterWrapper');
   const artistsGrid = document.getElementById('artistsGrid');
-  const artistCategoryFilters = document.getElementById('artistCategoryFilters');
   const toggleAllArtistsBtn = document.getElementById('toggleAllArtistsBtn');
   const stagesList = document.getElementById('stagesList');
-  const daysFilter = document.getElementById('daysFilter');
-  const stageSelect = document.getElementById('stageSelect');
   const globalSearch = document.getElementById('globalSearch');
   const clearSearchBtn = document.getElementById('clearSearchBtn');
-  const searchResults = document.getElementById('searchResults');
+  const filterToggleBtn = document.getElementById('filterToggleBtn');
+  const filterActiveDot = document.getElementById('filterActiveDot');
+  const filterPopover = document.getElementById('filterPopover');
+  const filterForm = document.getElementById('filterForm');
+  const filterGroupProgram = document.getElementById('filterGroupProgram');
+  const filterGroupArtists = document.getElementById('filterGroupArtists');
+  const filterGroupStages = document.getElementById('filterGroupStages');
+  const filterFavCheckbox = document.getElementById('filterFavCheckbox');
+  const filterHeadlinerCheckbox = document.getElementById('filterHeadlinerCheckbox');
+  const filterCzSkCheckbox = document.getElementById('filterCzSkCheckbox');
+  const filterArtistFavCheckbox = document.getElementById('filterArtistFavCheckbox');
+  const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+  const closeFilterPopoverBtn = document.getElementById('closeFilterPopoverBtn');
   const navFavoritesBtn = document.getElementById('navFavoritesBtn');
   const artistModal = document.getElementById('artistModal');
   const closeModalBtn = document.getElementById('closeModalBtn');
@@ -57,40 +64,123 @@ document.addEventListener('DOMContentLoaded', () => {
   const collisionModalBody = document.getElementById('collisionModalBody');
   const toastNotification = document.getElementById('toastNotification');
 
-  // Aktivní filtry a zvýraznění
+  // Aktivní pohled ('program' | 'artists' | 'stages')
+  let activeView = 'program';
+
+  // Filtry pro Harmonogram
   let activeDay = 'all';
-  let activeStage = 'all';
+  let activeStages = [];
   let showOnlyFavorites = false;
+  let showOnlyHeadliners = false;
+
+  // Filtry pro Účinkující
   let activeArtistFilter = 'all';
+  let filterCzSkOnly = false;
+  let filterArtistFavOnly = false;
   let showAllArtists = false;
+
+  // Filtry pro Scény
+  let activeStageType = 'all';
+
+  // Vyhledávání & zvýraznění
+  let searchQuery = '';
   let currentModalArtistId = null;
   let highlightedProgId = null;
   let highlightedStageName = null;
   let toastTimeout = null;
-  let scrollSpyLockUntil = 0;
 
-  // --- 1. Aktivní zvýraznění sekce v hlavičce ---
-  function setActiveNavSection(sectionId) {
-    if (!mainNav) return;
-    mainNav.querySelectorAll('.nav-link[data-section]').forEach(link => {
-      const isMatch = link.getAttribute('data-section') === sectionId;
-      link.classList.toggle('active', isMatch);
-      if (isMatch) {
-        link.setAttribute('aria-current', 'location');
-      } else {
-        link.removeAttribute('aria-current');
-      }
-    });
+  // --- Pomocná funkce pro černé SVG ikony ---
+  function iconHtml(name, extraClass = '') {
+    const cls = extraClass ? `ui-icon ${extraClass}` : 'ui-icon';
+    return `<img src="images/icons/${name}.svg" class="${cls}" alt="" aria-hidden="true">`;
   }
 
-  if (mainNav) {
-    mainNav.querySelectorAll('.nav-link[data-section]').forEach(link => {
-      link.addEventListener('click', () => {
-        const sec = link.getAttribute('data-section');
-        scrollSpyLockUntil = Date.now() + 800;
-        setActiveNavSection(sec);
+  // --- Pomocná funkce proti XSS a žluté označení hledaného textu ---
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function highlightMatch(text, query = searchQuery) {
+    const str = String(text || '');
+    const q = (query || '').trim();
+    if (!q) return escapeHtml(str);
+
+    const lowerStr = str.toLowerCase();
+    const lowerQ = q.toLowerCase();
+    let matchIdx = lowerStr.indexOf(lowerQ);
+    if (matchIdx === -1) return escapeHtml(str);
+
+    let result = '';
+    let idx = 0;
+    while (matchIdx !== -1) {
+      result += escapeHtml(str.slice(idx, matchIdx));
+      result += `<mark class="search-highlight">${escapeHtml(str.slice(matchIdx, matchIdx + q.length))}</mark>`;
+      idx = matchIdx + q.length;
+      matchIdx = lowerStr.indexOf(lowerQ, idx);
+    }
+    result += escapeHtml(str.slice(idx));
+    return result;
+  }
+
+  // --- 1. Přepínání pohledů (Harmonogram / Účinkující / Scény) ---
+  function setActiveView(viewId, options = {}) {
+    const validViews = ['program', 'artists', 'stages'];
+    if (!validViews.includes(viewId)) viewId = 'program';
+    activeView = viewId;
+
+    if (programSection) programSection.hidden = viewId !== 'program';
+    if (artistsSection) artistsSection.hidden = viewId !== 'artists';
+    if (stagesSection) stagesSection.hidden = viewId !== 'stages';
+
+    if (mainNav) {
+      mainNav.querySelectorAll('.nav-link[data-section]').forEach(link => {
+        const isMatch = link.getAttribute('data-section') === viewId;
+        link.classList.toggle('active', isMatch);
+        if (isMatch) {
+          link.setAttribute('aria-current', 'page');
+        } else {
+          link.removeAttribute('aria-current');
+        }
       });
-    });
+    }
+
+    // Změna obsahu filtru podle toho, na co se díváme
+    if (filterGroupProgram) filterGroupProgram.hidden = viewId !== 'program';
+    if (filterGroupArtists) filterGroupArtists.hidden = viewId !== 'artists';
+    if (filterGroupStages) filterGroupStages.hidden = viewId !== 'stages';
+
+    if (globalSearch) {
+      if (viewId === 'program') {
+        globalSearch.placeholder = 'Hledat v harmonogramu (kapelu, žánr, scénu)...';
+      } else if (viewId === 'artists') {
+        globalSearch.placeholder = 'Hledat mezi účinkujícími (jméno, žánr, zemi)...';
+      } else {
+        globalSearch.placeholder = 'Hledat scénu nebo lokaci...';
+      }
+    }
+
+    if (options.closePopover !== false) {
+      toggleFilterPopover(false);
+    }
+
+    syncFilterControlsUI();
+    renderCurrentView();
+  }
+
+  function renderCurrentView() {
+    if (activeView === 'program') {
+      renderProgram();
+    } else if (activeView === 'artists') {
+      renderArtists();
+    } else if (activeView === 'stages') {
+      renderStages();
+    }
   }
 
   // --- 2. Načtení dat ---
@@ -121,7 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (programTimeline) {
       programTimeline.innerHTML = `
         <div class="info-card">
-          <p><strong>💡 Tip pro spuštění:</strong> Data nebyla nalezena. Ujistěte se, že je přítomen soubor <code>js/data.js</code>.</p>
+          <p><strong>Tip pro spuštění:</strong> Data nebyla nalezena. Ujistěte se, že je přítomen soubor <code>js/data.js</code>.</p>
         </div>
       `;
     }
@@ -129,26 +219,61 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- 3. Inicializace rozhraní ---
   function initApp() {
+    // Otevřít správný pohled podle URL hashe (např. při návratu z info.html#artists)
+    const hash = window.location.hash.replace('#', '');
+    if (hash === 'artists' || hash === 'stages' || hash === 'program') {
+      activeView = hash;
+    }
+
     updateFavBadge();
-    renderStages();
-    renderArtists();
-    renderProgram();
     setupEventListeners();
-    setupScrollSpy();
+    setActiveView(activeView);
   }
 
   function updateFavBadge() {
     const count = userFavorites.length;
     if (favCountBadge) favCountBadge.textContent = count;
-    if (programFavCount) programFavCount.textContent = count;
     if (navFavoritesBtn) {
-      navFavoritesBtn.classList.toggle('active-fav', showOnlyFavorites);
-      navFavoritesBtn.setAttribute('aria-pressed', String(showOnlyFavorites));
+      navFavoritesBtn.classList.toggle('active-fav', showOnlyFavorites && activeView === 'program');
+      navFavoritesBtn.setAttribute('aria-pressed', String(showOnlyFavorites && activeView === 'program'));
     }
-    if (programFavFilterBtn) {
-      programFavFilterBtn.classList.toggle('active', showOnlyFavorites);
-      programFavFilterBtn.setAttribute('aria-pressed', String(showOnlyFavorites));
+    if (filterFavCheckbox) {
+      filterFavCheckbox.checked = showOnlyFavorites;
     }
+  }
+
+  function syncFilterControlsUI() {
+    if (filterForm) {
+      filterForm.querySelectorAll('input[name="filterDay"]').forEach(radio => {
+        radio.checked = radio.value === activeDay;
+      });
+      filterForm.querySelectorAll('input[name="filterStage"]').forEach(cb => {
+        cb.checked = activeStages.includes(cb.value);
+      });
+      filterForm.querySelectorAll('input[name="filterArtistCat"]').forEach(radio => {
+        radio.checked = radio.value === activeArtistFilter;
+      });
+      filterForm.querySelectorAll('input[name="filterStageType"]').forEach(radio => {
+        radio.checked = radio.value === activeStageType;
+      });
+    }
+    if (filterFavCheckbox) filterFavCheckbox.checked = showOnlyFavorites;
+    if (filterHeadlinerCheckbox) filterHeadlinerCheckbox.checked = showOnlyHeadliners;
+    if (filterCzSkCheckbox) filterCzSkCheckbox.checked = filterCzSkOnly;
+    if (filterArtistFavCheckbox) filterArtistFavCheckbox.checked = filterArtistFavOnly;
+
+    let hasFilters = false;
+    if (activeView === 'program') {
+      hasFilters = activeDay !== 'all' || activeStages.length > 0 || showOnlyFavorites || showOnlyHeadliners;
+    } else if (activeView === 'artists') {
+      hasFilters = activeArtistFilter !== 'all' || filterCzSkOnly || filterArtistFavOnly;
+    } else if (activeView === 'stages') {
+      hasFilters = activeStageType !== 'all';
+    }
+
+    if (filterActiveDot) filterActiveDot.hidden = !hasFilters;
+    if (filterToggleBtn) filterToggleBtn.classList.toggle('has-active-filters', hasFilters);
+    updateFavBadge();
   }
 
   // Pomocná funkce pro řazení festivalového času (00:00 - 05:59 patří na konec noci)
@@ -159,7 +284,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return adjustedHour * 60 + (m || 0);
   }
 
-  // Výpočet časového intervalu v minutách od začátku festivalového dne (pro kontrolu kolizí)
   function getIntervalMinutes(item) {
     const start = getSortableMinutes(item.start_time);
     let end = getSortableMinutes(item.end_time);
@@ -245,7 +369,8 @@ document.addEventListener('DOMContentLoaded', () => {
       collisionBanner.className = 'collision-banner collision-ok';
       collisionBanner.innerHTML = `
         <div class="collision-banner-text">
-          ✅ <strong>Kontrola kolizí (Můj program):</strong> Vaše uložené koncerty (${validFavs.length}) se časově nepřekrývají.
+          ${iconHtml('check-circle')}
+          <span><strong>Kontrola kolizí (Můj program):</strong> Vaše uložené koncerty (${validFavs.length}) se časově nepřekrývají.</span>
         </div>
       `;
       return;
@@ -254,7 +379,7 @@ document.addEventListener('DOMContentLoaded', () => {
     collisionBanner.className = 'collision-banner collision-warn';
     collisionBanner.innerHTML = `
       <div class="collision-banner-header">
-        <strong>⚠️ Kontrola kolizí v Mém programu: Nalezen překryv koncertů (${collisions.length})!</strong>
+        <strong>${iconHtml('alert-triangle')} Kontrola kolizí v Mém programu: Nalezen překryv koncertů (${collisions.length})</strong>
         <span>Následující uložená vystoupení hrají ve stejný čas na různých scénách – vyberte si jedno z nich:</span>
       </div>
       <ul class="collision-list">
@@ -282,39 +407,58 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function flashStageFilter() {
-    if (!stageFilterWrapper) return;
-    stageFilterWrapper.classList.remove('filter-flash');
-    void stageFilterWrapper.offsetWidth;
-    stageFilterWrapper.classList.add('filter-flash');
-  }
-
-  function syncDayButtons() {
-    if (!daysFilter) return;
-    daysFilter.querySelectorAll('.filter-btn').forEach(b => {
-      const match = b.getAttribute('data-day') === activeDay;
-      b.classList.toggle('active', match);
-      b.setAttribute('aria-pressed', String(match));
-    });
+  function flashFilterButton() {
+    if (!filterToggleBtn) return;
+    filterToggleBtn.classList.remove('filter-flash');
+    void filterToggleBtn.offsetWidth;
+    filterToggleBtn.classList.add('filter-flash');
   }
 
   // --- 4. Renderování scén ---
   function renderStages() {
     if (!stagesList || !festivalData.stages) return;
-    stagesList.innerHTML = festivalData.stages.map(st => {
+    const q = searchQuery.trim().toLowerCase();
+    let stages = festivalData.stages;
+
+    if (activeStageType !== 'all') {
+      stages = stages.filter(st => st.type === activeStageType);
+    }
+
+    if (q) {
+      stages = stages.filter(st =>
+        st.name.toLowerCase().includes(q) ||
+        st.description.toLowerCase().includes(q) ||
+        st.location_hint.toLowerCase().includes(q) ||
+        st.type.toLowerCase().includes(q)
+      );
+    }
+
+    if (stages.length === 0) {
+      stagesList.innerHTML = `
+        <div class="info-card empty-state-card" style="grid-column: 1 / -1;">
+          <h3>Žádná scéna neodpovídá zvolenému filtru nebo hledání</h3>
+          <button type="button" class="btn btn-secondary" id="emptyStagesResetBtn" style="margin-top: 1rem;">Zobrazit všechny scény</button>
+        </div>
+      `;
+      const btn = document.getElementById('emptyStagesResetBtn');
+      if (btn) btn.addEventListener('click', resetCurrentViewFilters);
+      return;
+    }
+
+    stagesList.innerHTML = stages.map(st => {
       const stageConcertsCount = (festivalData.program || []).filter(p => p.stage_id === st.id).length;
       return `
         <article class="stage-card">
           <div class="stage-card-top">
-            <span class="stage-type-badge">${escapeHtml(st.type)}</span>
+            <span class="stage-type-badge">${highlightMatch(st.type)}</span>
             <span class="stage-count-badge">${stageConcertsCount} koncertů</span>
           </div>
-          <h3>${escapeHtml(st.name)}</h3>
+          <h3>${highlightMatch(st.name)}</h3>
           <p><strong>Kapacita:</strong> ${st.capacity.toLocaleString('cs-CZ')} návštěvníků</p>
-          <p style="margin-top: 0.5rem;">${escapeHtml(st.description)}</p>
-          <p class="stage-location">📍 ${escapeHtml(st.location_hint)}</p>
+          <p style="margin-top: 0.5rem;">${highlightMatch(st.description)}</p>
+          <p class="stage-location">${iconHtml('map-pin')} ${highlightMatch(st.location_hint)}</p>
           <button type="button" class="btn-stage-filter" data-stage-id="${st.id}" data-stage-name="${escapeHtml(st.name)}">
-            📅 Zobrazit program této scény →
+            ${iconHtml('calendar')} Zobrazit program této scény →
           </button>
         </article>
       `;
@@ -324,90 +468,150 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.addEventListener('click', () => {
         const stageId = btn.getAttribute('data-stage-id');
         const stageName = btn.getAttribute('data-stage-name');
-        activeStage = stageId;
+        activeStages = [stageId];
         activeDay = 'all';
         showOnlyFavorites = false;
         highlightedProgId = null;
         highlightedStageName = stageName;
-        if (stageSelect) stageSelect.value = stageId;
-        syncDayButtons();
-        updateFavBadge();
-        renderProgram();
-        flashStageFilter();
-        scrollSpyLockUntil = Date.now() + 800;
-        setActiveNavSection('program');
-        const progEl = document.getElementById('program');
-        if (progEl) progEl.scrollIntoView({ behavior: 'smooth' });
+        setActiveView('program');
+        flashFilterButton();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
   }
 
-  // --- 5. Renderování účinkujících (Katalog kapel - mřížka karet s velkou fotkou) ---
+  // --- 5. Renderování účinkujících (Katalog kapel - řízený filtrem pro Účinkující a vyhledávačem) ---
   function getFilteredArtists() {
-    const all = festivalData.artists || [];
-    if (activeArtistFilter === 'all') return all;
+    let list = festivalData.artists || [];
+    const q = searchQuery.trim().toLowerCase();
+
     if (activeArtistFilter === 'headliner') {
-      return all.filter(a => a.category === 'headliner');
+      list = list.filter(a => a.category === 'headliner');
+    } else if (activeArtistFilter === 'rock-indie') {
+      list = list.filter(a => /rock|indie|punk|shoegaze|psychedel|metal|hardcore|pop/i.test(a.genre) && !/synth|techno|house|ambient|acoustic|folk/i.test(a.genre));
+    } else if (activeArtistFilter === 'electronic') {
+      list = list.filter(a => /synth|electro|techno|house|bass|drum|cyber|idm|glitch|wave|dub/i.test(a.genre));
+    } else if (activeArtistFilter === 'acoustic') {
+      list = list.filter(a => /acoustic|folk|ambient|piano|chamber|soundscape|jazz|world|strings/i.test(a.genre));
     }
-    if (activeArtistFilter === 'rock-indie') {
-      return all.filter(a => /rock|indie|punk|shoegaze|psychedel|metal|hardcore|pop/i.test(a.genre) && !/synth|techno|house|ambient|acoustic|folk/i.test(a.genre));
+
+    if (filterCzSkOnly) {
+      list = list.filter(a => a.country === 'Česko' || a.country === 'Slovensko');
     }
-    if (activeArtistFilter === 'electronic') {
-      return all.filter(a => /synth|electro|techno|house|bass|drum|cyber|idm|glitch|wave|dub/i.test(a.genre));
+
+    if (filterArtistFavOnly) {
+      const favArtistIds = new Set(
+        (festivalData.program || [])
+          .filter(p => userFavorites.includes(p.id))
+          .map(p => p.artist_id)
+      );
+      list = list.filter(a => favArtistIds.has(a.id));
     }
-    if (activeArtistFilter === 'acoustic') {
-      return all.filter(a => /acoustic|folk|ambient|piano|chamber|soundscape|jazz|world|strings/i.test(a.genre));
+
+    if (q) {
+      list = list.filter(a => {
+        const prog = (festivalData.program || []).find(p => p.artist_id === a.id);
+        const stage = prog ? (festivalData.stages || []).find(s => s.id === prog.stage_id) : null;
+        const dayObj = prog ? (festivalData.festival.days || []).find(d => d.id === prog.day) : null;
+        return (
+          a.name.toLowerCase().includes(q) ||
+          a.genre.toLowerCase().includes(q) ||
+          a.country.toLowerCase().includes(q) ||
+          a.bio.toLowerCase().includes(q) ||
+          (stage && stage.name.toLowerCase().includes(q)) ||
+          (dayObj && (dayObj.label || dayObj.name).toLowerCase().includes(q))
+        );
+      });
     }
-    if (activeArtistFilter === 'cz-sk') {
-      return all.filter(a => a.country === 'Česko' || a.country === 'Slovensko');
-    }
-    return all;
+
+    return list;
   }
 
   function renderArtists() {
     if (!artistsGrid || !festivalData.artists) return;
     
     const filteredArtists = getFilteredArtists();
-    const limit = (showAllArtists || activeArtistFilter !== 'all') ? filteredArtists.length : 12;
+    const q = searchQuery.trim();
+    const isFiltering = Boolean(q) || activeArtistFilter !== 'all' || filterCzSkOnly || filterArtistFavOnly;
+    const limit = (showAllArtists || isFiltering) ? filteredArtists.length : 12;
     const displayArtists = filteredArtists.slice(0, limit);
-    
-    artistsGrid.innerHTML = displayArtists.map(a => {
-      const prog = (festivalData.program || []).find(p => p.artist_id === a.id);
-      const stage = prog ? (festivalData.stages || []).find(s => s.id === prog.stage_id) : null;
-      const dayObj = prog ? (festivalData.festival.days || []).find(d => d.id === prog.day) : null;
-      const isFav = prog ? userFavorites.includes(prog.id) : false;
-      const imgSrc = a.image || `images/artists/${a.id}.jpg`;
 
-      return `
-        <article class="artist-card ${a.category === 'headliner' ? 'artist-headliner' : ''}" id="artist-${a.id}" data-artist-id="${a.id}" tabindex="0" role="button" aria-label="Otevřít profil a fotku interpreta ${escapeHtml(a.name)}">
-          <div class="artist-card-img-wrap">
-            <img src="${escapeHtml(imgSrc)}" alt="Fotografie interpreta ${escapeHtml(a.name)}" class="artist-card-img" loading="lazy">
-            ${a.category === 'headliner' ? '<span class="headliner-badge overlay-badge">★ Headliner</span>' : ''}
-          </div>
-          <div class="artist-card-body">
-            <div class="artist-card-header">
-              <span class="artist-country-pill">🌍 ${escapeHtml(a.country)}</span>
-              ${isFav ? '<span class="artist-fav-indicator">⭐ V programu</span>' : ''}
-            </div>
-            <h3 class="artist-name">${escapeHtml(a.name)}</h3>
-            <div class="artist-genre">${escapeHtml(a.genre)}</div>
-            <p class="artist-bio">${escapeHtml(a.bio)}</p>
-            ${prog ? `
-              <div class="artist-schedule-mini">
-                <span>📅 ${escapeHtml(dayObj ? dayObj.name : prog.day)} ${prog.start_time}</span>
-                <span>🎪 ${escapeHtml(stage ? stage.name.split(' (')[0] : prog.stage_id)}</span>
-              </div>
-            ` : ''}
-            <div class="artist-card-footer">
-              <span class="artist-detail-link">Zobrazit fotku a info →</span>
-            </div>
-          </div>
-        </article>
+    if (artistsStatusBar) {
+      const catNames = {
+        all: 'Všichni účinkující',
+        headliner: 'Headlineři',
+        'rock-indie': 'Rock, Indie & Alternative',
+        electronic: 'Synthwave & Elektronika',
+        acoustic: 'Acoustic, Folk & Ambient'
+      };
+      artistsStatusBar.innerHTML = `
+        <div class="status-left">
+          <span>Zobrazeno <strong>${displayArtists.length}</strong> z ${filteredArtists.length} účinkujících</span>
+          ${q ? `<span class="status-search-pill">${iconHtml('search')} Hledání: <strong>„${escapeHtml(q)}“</strong></span>` : ''}
+        </div>
+        <div class="status-right">
+          <span class="status-filters-summary">
+            Filtr: <strong>${escapeHtml(catNames[activeArtistFilter] || 'Všichni')}</strong>
+            ${filterCzSkOnly ? ' • <strong>CZ &amp; SK</strong>' : ''}
+            ${filterArtistFavOnly ? ' • <strong>Jen v Mém programu</strong>' : ''}
+          </span>
+          ${isFiltering ? `<button type="button" class="btn-inline-reset" id="artistsInlineResetBtn">${iconHtml('x')} Vymazat vše</button>` : ''}
+        </div>
       `;
-    }).join('');
+      const resetBtn = document.getElementById('artistsInlineResetBtn');
+      if (resetBtn) resetBtn.addEventListener('click', resetCurrentViewFilters);
+    }
+
+    if (displayArtists.length === 0) {
+      artistsGrid.innerHTML = `
+        <div class="info-card empty-state-card" style="grid-column: 1 / -1;">
+          <h3>Žádní účinkující neodpovídají hledání nebo filtru</h3>
+          <p>Zkuste upravit hledaný výraz nebo vymazat filtry.</p>
+          <button type="button" class="btn btn-secondary" id="emptyArtistsResetBtn" style="margin-top: 1rem;">Zobrazit všechny účinkující</button>
+        </div>
+      `;
+      const emptyBtn = document.getElementById('emptyArtistsResetBtn');
+      if (emptyBtn) emptyBtn.addEventListener('click', resetCurrentViewFilters);
+    } else {
+      artistsGrid.innerHTML = displayArtists.map(a => {
+        const prog = (festivalData.program || []).find(p => p.artist_id === a.id);
+        const stage = prog ? (festivalData.stages || []).find(s => s.id === prog.stage_id) : null;
+        const dayObj = prog ? (festivalData.festival.days || []).find(d => d.id === prog.day) : null;
+        const isFav = prog ? userFavorites.includes(prog.id) : false;
+        const imgSrc = a.image || `images/artists/${a.id}.jpg`;
+        const stageShort = stage ? stage.name.split(' (')[0] : (prog ? prog.stage_id : '');
+
+        return `
+          <article class="artist-card ${a.category === 'headliner' ? 'artist-headliner' : ''}" id="artist-${a.id}" data-artist-id="${a.id}" tabindex="0" role="button" aria-label="Otevřít profil a fotku interpreta ${escapeHtml(a.name)}">
+            <div class="artist-card-img-wrap">
+              <img src="${escapeHtml(imgSrc)}" alt="Fotografie interpreta ${escapeHtml(a.name)}" class="artist-card-img" loading="lazy">
+              ${a.category === 'headliner' ? `<span class="headliner-badge overlay-badge">${iconHtml('sparkles')} Headliner</span>` : ''}
+            </div>
+            <div class="artist-card-body">
+              <div class="artist-card-header">
+                <span class="artist-country-pill">${iconHtml('globe')} ${highlightMatch(a.country)}</span>
+                ${isFav ? `<span class="artist-fav-indicator">${iconHtml('star')} V programu</span>` : ''}
+              </div>
+              <h3 class="artist-name">${highlightMatch(a.name)}</h3>
+              <div class="artist-genre">${highlightMatch(a.genre)}</div>
+              <p class="artist-bio">${highlightMatch(a.bio)}</p>
+              ${prog ? `
+                <div class="artist-schedule-mini">
+                  <span>${iconHtml('calendar')} ${highlightMatch(dayObj ? dayObj.name : prog.day)} ${prog.start_time}</span>
+                  <span>${iconHtml('map-pin')} ${highlightMatch(stageShort)}</span>
+                </div>
+              ` : ''}
+              <div class="artist-card-footer">
+                <span class="artist-detail-link">Zobrazit fotku a info →</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
 
     if (toggleAllArtistsBtn) {
-      if (activeArtistFilter !== 'all') {
+      if (isFiltering || filteredArtists.length <= 12) {
         toggleAllArtistsBtn.hidden = true;
       } else {
         toggleAllArtistsBtn.hidden = false;
@@ -434,18 +638,42 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderProgram() {
     if (!programTimeline || !festivalData.program) return;
 
+    const q = searchQuery.trim().toLowerCase();
     let filtered = [...festivalData.program];
 
     if (activeDay !== 'all') {
       filtered = filtered.filter(item => item.day === activeDay);
     }
 
-    if (activeStage !== 'all') {
-      filtered = filtered.filter(item => item.stage_id === activeStage);
+    if (activeStages.length > 0) {
+      filtered = filtered.filter(item => activeStages.includes(item.stage_id));
     }
 
     if (showOnlyFavorites) {
       filtered = filtered.filter(item => userFavorites.includes(item.id));
+    }
+
+    if (showOnlyHeadliners) {
+      filtered = filtered.filter(item => {
+        const art = (festivalData.artists || []).find(a => a.id === item.artist_id);
+        return art && art.category === 'headliner';
+      });
+    }
+
+    if (q) {
+      filtered = filtered.filter(item => {
+        const art = (festivalData.artists || []).find(a => a.id === item.artist_id);
+        const st = (festivalData.stages || []).find(s => s.id === item.stage_id);
+        const dayObj = (festivalData.festival.days || []).find(d => d.id === item.day);
+        return (
+          (art && art.name.toLowerCase().includes(q)) ||
+          (art && art.genre.toLowerCase().includes(q)) ||
+          (art && art.country.toLowerCase().includes(q)) ||
+          (art && art.bio.toLowerCase().includes(q)) ||
+          (st && st.name.toLowerCase().includes(q)) ||
+          (dayObj && (dayObj.label || dayObj.name).toLowerCase().includes(q))
+        );
+      });
     }
 
     filtered.sort((a, b) => {
@@ -453,40 +681,47 @@ document.addEventListener('DOMContentLoaded', () => {
       return getSortableMinutes(a.start_time) - getSortableMinutes(b.start_time);
     });
 
-    const hasActiveFilters = activeDay !== 'all' || activeStage !== 'all' || showOnlyFavorites || highlightedProgId !== null;
-    if (resetFiltersBtn) {
-      resetFiltersBtn.hidden = !hasActiveFilters;
-    }
+    const hasActiveState = activeDay !== 'all' || activeStages.length > 0 || showOnlyFavorites || showOnlyHeadliners || highlightedProgId !== null || Boolean(q);
 
     if (programStatusBar) {
       const dayLabel = activeDay === 'all'
         ? 'Všechny dny'
         : ((festivalData.festival.days || []).find(d => d.id === activeDay)?.label || activeDay);
-      const stageLabel = activeStage === 'all'
+      const stageLabel = activeStages.length === 0
         ? 'Všechny scény'
-        : ((festivalData.stages || []).find(s => s.id === activeStage)?.name || activeStage);
+        : activeStages.map(id => (festivalData.stages || []).find(s => s.id === id)?.name || id).join(', ');
 
       let extraPill = '';
       if (highlightedProgId) {
         const hiProg = festivalData.program.find(p => p.id === highlightedProgId);
         const hiArt = hiProg ? festivalData.artists.find(a => a.id === hiProg.artist_id) : null;
         if (hiArt) {
-          extraPill = `<span class="status-highlight-pill">📍 Zvýrazněn koncert: <strong>${escapeHtml(hiArt.name)}</strong></span>`;
+          extraPill = `<span class="status-highlight-pill">${iconHtml('map-pin')} Zvýrazněn koncert: <strong>${escapeHtml(hiArt.name)}</strong></span>`;
         }
       } else if (highlightedStageName) {
-        extraPill = `<span class="status-highlight-pill">🎪 Zobrazena scéna: <strong>${escapeHtml(highlightedStageName)}</strong></span>`;
+        extraPill = `<span class="status-highlight-pill">${iconHtml('map-pin')} Zobrazena scéna: <strong>${escapeHtml(highlightedStageName)}</strong></span>`;
       }
 
       programStatusBar.innerHTML = `
         <div class="status-left">
           <span>Zobrazeno <strong>${filtered.length}</strong> z ${festivalData.program.length} koncertů</span>
           ${extraPill}
+          ${q ? `<span class="status-search-pill">${iconHtml('search')} Hledání: <strong>„${escapeHtml(searchQuery)}“</strong></span>` : ''}
         </div>
-        <span class="status-filters-summary">
-          Filtr: <strong>${escapeHtml(dayLabel)}</strong> • <strong>${escapeHtml(stageLabel)}</strong>
-          ${showOnlyFavorites ? ' • <strong class="fav-filter-active-text">⭐ Můj program</strong>' : ''}
-        </span>
+        <div class="status-right">
+          <span class="status-filters-summary">
+            Filtr: <strong>${escapeHtml(dayLabel)}</strong> • <strong>${escapeHtml(stageLabel)}</strong>
+            ${showOnlyHeadliners ? ' • <strong>Headlineři</strong>' : ''}
+            ${showOnlyFavorites ? ' • <strong class="fav-filter-active-text">Můj program</strong>' : ''}
+          </span>
+          ${hasActiveState ? `<button type="button" class="btn-inline-reset" id="inlineResetBtn">${iconHtml('x')} Vymazat vše</button>` : ''}
+        </div>
       `;
+
+      const inlineResetBtn = document.getElementById('inlineResetBtn');
+      if (inlineResetBtn) {
+        inlineResetBtn.addEventListener('click', resetCurrentViewFilters);
+      }
     }
 
     renderCollisionBanner();
@@ -494,17 +729,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (filtered.length === 0) {
       programTimeline.innerHTML = `
         <div class="info-card empty-state-card">
-          <h3>Žádná vystoupení neodpovídají zvolenému filtru</h3>
+          <h3>Žádná vystoupení neodpovídají zvolenému filtru nebo hledání</h3>
           ${showOnlyFavorites
-            ? '<p>Ve vašem osobním programu (⭐ Můj program) zatím nejsou žádné koncerty pro tento výběr. Klikněte na tlačítko ☆ Uložit u libovolného vystoupení.</p>'
-            : '<p>Zkuste změnit vybraný den nebo scénu.</p>'
+            ? '<p>Ve vašem osobním programu (Můj program) zatím nejsou žádné koncerty pro tento výběr. Klikněte na tlačítko Uložit u libovolného vystoupení.</p>'
+            : '<p>Zkuste upravit hledaný text nebo zrušit aktivní filtry.</p>'
           }
           <button type="button" class="btn btn-secondary" id="emptyResetBtn" style="margin-top: 1rem;">Zobrazit celý program</button>
         </div>
       `;
       const emptyResetBtn = document.getElementById('emptyResetBtn');
       if (emptyResetBtn) {
-        emptyResetBtn.addEventListener('click', resetAllProgramFilters);
+        emptyResetBtn.addEventListener('click', resetCurrentViewFilters);
       }
       return;
     }
@@ -514,7 +749,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const stage = festivalData.stages.find(s => s.id === item.stage_id) || { name: item.stage_id };
       const artist = festivalData.artists.find(a => a.id === item.artist_id) || { id: item.artist_id, name: 'Účinkující', genre: '', country: '' };
       const dayObj = (festivalData.festival.days || []).find(d => d.id === item.day) || { label: item.day };
-      const isHighlight = (festivalData.highlights || []).includes(item.id) || artist.category === 'headliner';
       const isSelectedTarget = highlightedProgId === item.id;
       const imgSrc = artist.image || `images/artists/${artist.id}.jpg`;
       const collisions = getCollisionsForProgramItem(item, userFavorites);
@@ -523,32 +757,32 @@ document.addEventListener('DOMContentLoaded', () => {
       const collidingNames = collisions.map(c => c.artistName).join(', ');
 
       return `
-        <article class="program-card program-row ${isHighlight ? 'highlight' : ''} ${isFav ? 'is-favorite' : ''} ${hasCollision ? 'has-collision' : ''} ${isSelectedTarget ? 'highlighted-concert' : ''}" data-id="${item.id}" data-artist-id="${artist.id}" tabindex="0" role="button" aria-label="Koncert ${escapeHtml(artist.name)}, ${item.start_time} až ${item.end_time} – klikněte pro fotku a detail">
+        <article class="program-card program-row ${isFav ? 'is-favorite' : ''} ${hasCollision ? 'has-collision' : ''} ${isSelectedTarget ? 'highlighted-concert' : ''}" data-id="${item.id}" data-artist-id="${artist.id}" tabindex="0" role="button" aria-label="Koncert ${escapeHtml(artist.name)}, ${item.start_time} až ${item.end_time} – klikněte pro fotku a detail">
           <div class="program-time-col">
             <time class="program-time">${item.start_time} – ${item.end_time}</time>
-            <span class="program-day-tag">📅 ${escapeHtml(dayObj.label || dayObj.name)}</span>
+            <span class="program-day-tag">${iconHtml('calendar')} ${highlightMatch(dayObj.label || dayObj.name)}</span>
           </div>
 
           <div class="program-main-row">
             <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(artist.name)}" class="program-artist-thumb" loading="lazy">
             <div class="program-artist-info">
               <div class="program-title-line">
-                <h3 class="program-artist-title">${escapeHtml(artist.name)}</h3>
-                ${artist.category === 'headliner' ? '<span class="headliner-badge">★ Headliner</span>' : ''}
-                ${isSelectedTarget ? '<span class="selected-concert-badge">📍 Právě vybraný koncert</span>' : ''}
+                <h3 class="program-artist-title">${highlightMatch(artist.name)}</h3>
+                ${artist.category === 'headliner' ? `<span class="headliner-badge">${iconHtml('sparkles')} Headliner</span>` : ''}
+                ${isSelectedTarget ? `<span class="selected-concert-badge">${iconHtml('map-pin')} Právě vybraný koncert</span>` : ''}
               </div>
               <div class="program-sub-meta">
-                <span class="meta-pill stage-pill">🎪 ${escapeHtml(stage.name)}</span>
-                <span class="program-artist-sub">${escapeHtml(artist.genre)} • ${escapeHtml(artist.country)}</span>
+                <span class="meta-pill stage-pill">${iconHtml('map-pin')} ${highlightMatch(stage.name)}</span>
+                <span class="program-artist-sub">${highlightMatch(artist.genre)} • ${highlightMatch(artist.country)}</span>
               </div>
-              ${hasCollision ? `<div class="collision-badge">⚠️ Kolize s: ${escapeHtml(collidingNames)}</div>` : ''}
-              ${wouldCollide ? `<div class="collision-hint">⏱️ Překryv s vaším programem (${escapeHtml(collidingNames)})</div>` : ''}
+              ${hasCollision ? `<div class="collision-badge">${iconHtml('alert-triangle')} Kolize s: ${escapeHtml(collidingNames)}</div>` : ''}
+              ${wouldCollide ? `<div class="collision-hint">${iconHtml('clock')} Překryv s vaším programem (${escapeHtml(collidingNames)})</div>` : ''}
             </div>
           </div>
 
           <div class="program-actions-col">
             <button type="button" class="fav-btn ${isFav ? 'fav-active' : ''}" data-prog-id="${item.id}" aria-pressed="${isFav}" aria-label="${isFav ? 'Odebrat z Mého programu: ' + escapeHtml(artist.name) : 'Uložit do Mého programu: ' + escapeHtml(artist.name)}">
-              <span class="fav-icon">${isFav ? '⭐' : '☆'}</span>
+              ${iconHtml('star')}
               <span class="fav-label">${isFav ? 'Uloženo' : 'Uložit'}</span>
             </button>
             <span class="meta-detail-btn">Detail a foto →</span>
@@ -579,16 +813,28 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function resetAllProgramFilters() {
-    activeDay = 'all';
-    activeStage = 'all';
-    showOnlyFavorites = false;
-    highlightedProgId = null;
-    highlightedStageName = null;
-    if (stageSelect) stageSelect.value = 'all';
-    syncDayButtons();
-    updateFavBadge();
-    renderProgram();
+  function resetCurrentViewFilters() {
+    searchQuery = '';
+    if (globalSearch) globalSearch.value = '';
+    if (clearSearchBtn) clearSearchBtn.hidden = true;
+
+    if (activeView === 'program') {
+      activeDay = 'all';
+      activeStages = [];
+      showOnlyFavorites = false;
+      showOnlyHeadliners = false;
+      highlightedProgId = null;
+      highlightedStageName = null;
+    } else if (activeView === 'artists') {
+      activeArtistFilter = 'all';
+      filterCzSkOnly = false;
+      filterArtistFavOnly = false;
+    } else if (activeView === 'stages') {
+      activeStageType = 'all';
+    }
+
+    syncFilterControlsUI();
+    renderCurrentView();
   }
 
   // --- 7. Oblíbené položky (Můj program) s aktivním řešením kolizí ---
@@ -629,25 +875,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     updateFavBadge();
-    renderProgram();
-    renderArtists();
-
-    if (globalSearch && globalSearch.value.trim()) {
-      handleSearch(globalSearch.value);
-    }
+    syncFilterControlsUI();
+    renderCurrentView();
 
     if (currentModalArtistId && artistModal && artistModal.open) {
       openArtistModal(currentModalArtistId);
     }
 
     if (actionType === 'replaced') {
-      showToast(`🔄 Nahrazeno v Mém programu: ${artistName}`);
+      showToast(`Nahrazeno v Mém programu: ${artistName}`, 'refresh-cw');
     } else if (actionType === 'forced') {
-      showToast(`⚠️ Uloženy oba překrývající se koncerty (včetně ${artistName})`, true);
+      showToast(`Uloženy oba překrývající se koncerty (včetně ${artistName})`, 'alert-triangle', true);
     } else if (actionType === 'added') {
-      showToast(`⭐ Uloženo do Mého programu: ${artistName}`);
+      showToast(`Uloženo do Mého programu: ${artistName}`, 'star');
     } else {
-      showToast(`Odebráno z Mého programu: ${artistName}`);
+      showToast(`Odebráno z Mého programu: ${artistName}`, 'x');
     }
   }
 
@@ -664,26 +906,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
       <div class="collision-compare-grid">
         <div class="collision-compare-card compare-new">
-          <span class="compare-role">➕ Nově vybíráte</span>
+          <span class="compare-role">${iconHtml('plus')} Nově vybíráte</span>
           <div class="compare-card-row">
             <img src="${escapeHtml(newInfo.imgSrc)}" alt="${escapeHtml(newInfo.artistName)}" class="compare-thumb">
             <div>
               <strong>${escapeHtml(newInfo.artistName)}</strong>
-              <div class="compare-meta">📅 ${escapeHtml(newInfo.dayLabel)} • 🕒 ${newInfo.prog.start_time}–${newInfo.prog.end_time}</div>
-              <div class="compare-meta">🎪 ${escapeHtml(newInfo.stageName)}</div>
+              <div class="compare-meta">${iconHtml('calendar')} ${escapeHtml(newInfo.dayLabel)} • ${iconHtml('clock')} ${newInfo.prog.start_time}–${newInfo.prog.end_time}</div>
+              <div class="compare-meta">${iconHtml('map-pin')} ${escapeHtml(newInfo.stageName)}</div>
             </div>
           </div>
         </div>
 
         ${collisions.map(c => `
           <div class="collision-compare-card compare-existing">
-            <span class="compare-role">⭐ Již v Mém programu</span>
+            <span class="compare-role">${iconHtml('star')} Již v Mém programu</span>
             <div class="compare-card-row">
               <img src="${escapeHtml(c.imgSrc)}" alt="${escapeHtml(c.artistName)}" class="compare-thumb">
               <div>
                 <strong>${escapeHtml(c.artistName)}</strong>
-                <div class="compare-meta">📅 ${escapeHtml(c.dayLabel)} • 🕒 ${c.prog.start_time}–${c.prog.end_time}</div>
-                <div class="compare-meta">🎪 ${escapeHtml(c.stageName)}</div>
+                <div class="compare-meta">${iconHtml('calendar')} ${escapeHtml(c.dayLabel)} • ${iconHtml('clock')} ${c.prog.start_time}–${c.prog.end_time}</div>
+                <div class="compare-meta">${iconHtml('map-pin')} ${escapeHtml(c.stageName)}</div>
               </div>
             </div>
           </div>
@@ -692,13 +934,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
       <div class="collision-modal-actions">
         <button type="button" class="btn btn-primary" id="collisionReplaceBtn">
-          🔄 Nahradit v Mém programu (${escapeHtml(newInfo.artistName)})
+          ${iconHtml('refresh-cw')} Nahradit v Mém programu (${escapeHtml(newInfo.artistName)})
         </button>
         <button type="button" class="btn btn-secondary" id="collisionCancelBtn">
-          ❌ Zrušit (ponechat původní)
+          ${iconHtml('x')} Zrušit (ponechat původní)
         </button>
         <button type="button" class="btn btn-warning-outline" id="collisionKeepBothBtn">
-          ➕ Přesto uložit oba koncerty
+          ${iconHtml('plus')} Přesto uložit oba koncerty
         </button>
       </div>
     `;
@@ -733,9 +975,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function showToast(message, isWarning = false) {
+  function showToast(message, iconName = 'info', isWarning = false) {
     if (!toastNotification) return;
-    toastNotification.textContent = message;
+    toastNotification.innerHTML = `${iconHtml(iconName)} <span>${escapeHtml(message)}</span>`;
     toastNotification.classList.toggle('toast-warning', isWarning);
     toastNotification.hidden = false;
     toastNotification.classList.add('visible');
@@ -748,101 +990,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }, isWarning ? 4200 : 2800);
   }
 
-  // --- 8. Okamžité vyhledávání (Scénář 2: CyberPulse -> den, čas, scéna) ---
+  // --- 8. Přímé vyhledávání (filtruje právě vybranou sekci + žlutě označuje shodu) ---
   function handleSearch(query) {
-    if (!searchResults) return;
-    const q = query.trim().toLowerCase();
-    if (!q) {
-      searchResults.innerHTML = '';
-      if (clearSearchBtn) clearSearchBtn.hidden = true;
-      return;
-    }
-
-    if (clearSearchBtn) clearSearchBtn.hidden = false;
-
-    const matchedPrograms = (festivalData.program || []).filter(p => {
-      const art = (festivalData.artists || []).find(a => a.id === p.artist_id);
-      const st = (festivalData.stages || []).find(s => s.id === p.stage_id);
-      const dayObj = (festivalData.festival.days || []).find(d => d.id === p.day);
-      return (
-        (art && art.name.toLowerCase().includes(q)) ||
-        (art && art.genre.toLowerCase().includes(q)) ||
-        (art && art.country.toLowerCase().includes(q)) ||
-        (art && art.bio.toLowerCase().includes(q)) ||
-        (st && st.name.toLowerCase().includes(q)) ||
-        (dayObj && dayObj.label.toLowerCase().includes(q))
-      );
-    });
-
-    if (matchedPrograms.length === 0) {
-      searchResults.innerHTML = `
-        <div class="info-card search-empty-card">
-          <p>Pro výraz „<strong>${escapeHtml(query)}</strong>“ nebyl nalezen žádný interpret ani vystoupení.</p>
-          <p style="font-size: 0.85rem; margin-top: 0.4rem;">Zkuste např. <em>CyberPulse</em>, <em>The Midnight Echoes</em>, <em>Synthwave</em> nebo <em>Neon Haven</em>.</p>
-        </div>
-      `;
-      return;
-    }
-
-    searchResults.innerHTML = `
-      <div class="search-results-box">
-        <div class="search-results-header">
-          <span>Nalezeno <strong>${matchedPrograms.length}</strong> ${matchedPrograms.length === 1 ? 'vystoupení' : (matchedPrograms.length < 5 ? 'vystoupení' : 'výsledků')} pro „${escapeHtml(query)}“:</span>
-        </div>
-        <div class="search-results-list">
-          ${matchedPrograms.slice(0, 8).map(p => {
-            const art = (festivalData.artists || []).find(a => a.id === p.artist_id) || { id: p.artist_id, name: 'Interpret', genre: '', country: '' };
-            const st = (festivalData.stages || []).find(s => s.id === p.stage_id) || { name: p.stage_id };
-            const dayObj = (festivalData.festival.days || []).find(d => d.id === p.day) || { label: p.day };
-            const isFav = userFavorites.includes(p.id);
-            const imgSrc = art.image || `images/artists/${art.id}.jpg`;
-
-            return `
-              <div class="search-result-item" data-artist-id="${art.id}">
-                <div class="search-result-main">
-                  <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(art.name)}" class="search-result-thumb">
-                  <div>
-                    <div class="search-result-title-row">
-                      <button type="button" class="search-artist-link" data-artist-id="${art.id}">
-                        <strong>${escapeHtml(art.name)}</strong>
-                      </button>
-                      <span class="search-genre-tag">${escapeHtml(art.genre)} • ${escapeHtml(art.country)}</span>
-                    </div>
-                    <div class="search-result-schedule">
-                      <span class="schedule-badge day-badge">📅 ${escapeHtml(dayObj.label || dayObj.name)}</span>
-                      <span class="schedule-badge time-badge">🕒 ${p.start_time} – ${p.end_time}</span>
-                      <span class="schedule-badge stage-badge">🎪 Scéna: ${escapeHtml(st.name)}</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="search-result-actions">
-                  <button type="button" class="btn-search-fav ${isFav ? 'active' : ''}" data-prog-id="${p.id}">
-                    ${isFav ? '⭐ V programu' : '☆ Uložit'}
-                  </button>
-                  <button type="button" class="btn-search-detail" data-artist-id="${art.id}">
-                    Foto & info
-                  </button>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
-    `;
-
-    searchResults.querySelectorAll('.btn-search-fav').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        toggleFavorite(btn.getAttribute('data-prog-id'));
-      });
-    });
-
-    searchResults.querySelectorAll('.search-result-item, .search-artist-link, .btn-search-detail').forEach(el => {
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openArtistModal(el.getAttribute('data-artist-id'));
-      });
-    });
+    searchQuery = query || '';
+    if (clearSearchBtn) clearSearchBtn.hidden = !searchQuery.trim();
+    renderCurrentView();
   }
 
   // --- 9. Kontextové okýnko s fotkou a infem (Modal <dialog>) ---
@@ -860,7 +1012,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const imgSrc = artist.image || `images/artists/${artist.id}.jpg`;
 
     if (modalArtistCategory) {
-      modalArtistCategory.textContent = artist.category === 'headliner' ? '★ Headliner festivalu' : 'Detail interpreta a koncertu';
+      modalArtistCategory.innerHTML = artist.category === 'headliner'
+        ? `${iconHtml('sparkles')} Headliner festivalu`
+        : `${iconHtml('music')} Detail interpreta a koncertu`;
     }
 
     modalBodyContent.innerHTML = `
@@ -869,17 +1023,17 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
       <h2 id="modalArtistName" class="modal-artist-title">${escapeHtml(artist.name)}</h2>
       <div class="modal-meta-tags">
-        <span class="meta-pill">🎵 ${escapeHtml(artist.genre)}</span>
-        <span class="meta-pill">🌍 Země původu: ${escapeHtml(artist.country)}</span>
+        <span class="meta-pill">${iconHtml('music')} ${escapeHtml(artist.genre)}</span>
+        <span class="meta-pill">${iconHtml('globe')} Země původu: ${escapeHtml(artist.country)}</span>
       </div>
       <p class="modal-bio">${escapeHtml(artist.bio)}</p>
 
       ${prog ? `
         <div class="modal-concert-box">
-          <h3>📅 Informace o koncertu</h3>
+          <h3>${iconHtml('calendar')} Informace o koncertu</h3>
           ${modalCollisions.length > 0 ? `
             <div class="modal-collision-alert">
-              ⚠️ <strong>Časová kolize s vaším programem:</strong> Překrývá se s vystoupením
+              ${iconHtml('alert-triangle')} <strong>Časová kolize s vaším programem:</strong> Překrývá se s vystoupením
               ${modalCollisions.map(c => `${escapeHtml(c.artistName)} (${c.prog.start_time}–${c.prog.end_time}, ${escapeHtml(c.stageName)})`).join('; ')}.
             </div>
           ` : ''}
@@ -905,10 +1059,10 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <div class="modal-actions">
             <button type="button" class="btn ${isFav ? 'btn-secondary' : 'btn-primary'}" id="modalFavBtn" data-prog-id="${prog.id}">
-              ${isFav ? '⭐ V mém programu (Odebrat)' : '☆ Uložit koncert do Mého programu'}
+              ${iconHtml('star')} ${isFav ? 'V mém programu (Odebrat)' : 'Uložit koncert do Mého programu'}
             </button>
             <button type="button" class="btn btn-secondary" id="modalGoToStageBtn" data-prog-id="${prog.id}" data-day="${prog.day}" data-stage="${prog.stage_id}">
-              📅 Ukázat tento koncert v harmonogramu →
+              ${iconHtml('calendar')} Ukázat tento koncert v harmonogramu →
             </button>
           </div>
         </div>
@@ -927,25 +1081,17 @@ document.addEventListener('DOMContentLoaded', () => {
       modalGoToStageBtn.addEventListener('click', () => {
         const targetProgId = modalGoToStageBtn.getAttribute('data-prog-id');
         activeDay = modalGoToStageBtn.getAttribute('data-day');
-        activeStage = modalGoToStageBtn.getAttribute('data-stage');
+        activeStages = [modalGoToStageBtn.getAttribute('data-stage')];
         showOnlyFavorites = false;
         highlightedProgId = targetProgId;
         highlightedStageName = null;
-        if (stageSelect) stageSelect.value = activeStage;
-        syncDayButtons();
         closeArtistModal();
-        updateFavBadge();
-        renderProgram();
-        flashStageFilter();
-        scrollSpyLockUntil = Date.now() + 800;
-        setActiveNavSection('program');
+        setActiveView('program');
+        flashFilterButton();
 
         const targetCard = programTimeline ? programTimeline.querySelector(`.program-card[data-id="${targetProgId}"]`) : null;
         if (targetCard) {
           targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else {
-          const progEl = document.getElementById('program');
-          if (progEl) progEl.scrollIntoView({ behavior: 'smooth' });
         }
       });
     }
@@ -967,51 +1113,153 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // --- 10. Event Listeners ---
+  // --- 10. Obsluha malého formulářového okýnka filtru ---
+  function toggleFilterPopover(forceOpen) {
+    if (!filterPopover || !filterToggleBtn) return;
+    const isCurrentlyHidden = filterPopover.hidden;
+    const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : isCurrentlyHidden;
+    filterPopover.hidden = !shouldOpen;
+    filterToggleBtn.setAttribute('aria-expanded', String(shouldOpen));
+  }
+
+  // --- 11. Event Listeners ---
   function setupEventListeners() {
-    if (daysFilter) {
-      daysFilter.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeDay = btn.getAttribute('data-day');
-          highlightedProgId = null;
-          highlightedStageName = null;
-          syncDayButtons();
-          renderProgram();
+    // Přepínání pohledů z horní lišty
+    if (mainNav) {
+      mainNav.querySelectorAll('.nav-link[data-section]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const sec = link.getAttribute('data-section');
+          setActiveView(sec);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         });
       });
     }
 
-    if (stageSelect) {
-      stageSelect.addEventListener('change', (e) => {
-        activeStage = e.target.value;
+    // Otevírání/zavírání okýnka filtru
+    if (filterToggleBtn && filterPopover) {
+      filterToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleFilterPopover();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!filterPopover.hidden && !filterPopover.contains(e.target) && !filterToggleBtn.contains(e.target)) {
+          toggleFilterPopover(false);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !filterPopover.hidden) {
+          toggleFilterPopover(false);
+          filterToggleBtn.focus();
+        }
+      });
+    }
+
+    if (closeFilterPopoverBtn) {
+      closeFilterPopoverBtn.addEventListener('click', () => toggleFilterPopover(false));
+    }
+
+    // Filtry Harmonogramu (radio kolečka + checkbox čtverce)
+    if (filterForm) {
+      filterForm.querySelectorAll('input[name="filterDay"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          activeDay = e.target.value;
+          highlightedProgId = null;
+          highlightedStageName = null;
+          syncFilterControlsUI();
+          renderProgram();
+        });
+      });
+
+      filterForm.querySelectorAll('input[name="filterStage"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          activeStages = Array.from(filterForm.querySelectorAll('input[name="filterStage"]:checked')).map(el => el.value);
+          highlightedProgId = null;
+          highlightedStageName = null;
+          syncFilterControlsUI();
+          renderProgram();
+        });
+      });
+
+      // Filtry Účinkujících (radio kolečka)
+      filterForm.querySelectorAll('input[name="filterArtistCat"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          activeArtistFilter = e.target.value;
+          syncFilterControlsUI();
+          renderArtists();
+        });
+      });
+
+      // Filtry Scén (radio kolečka)
+      filterForm.querySelectorAll('input[name="filterStageType"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          activeStageType = e.target.value;
+          syncFilterControlsUI();
+          renderStages();
+        });
+      });
+    }
+
+    if (filterFavCheckbox) {
+      filterFavCheckbox.addEventListener('change', (e) => {
+        showOnlyFavorites = e.target.checked;
         highlightedProgId = null;
         highlightedStageName = null;
+        syncFilterControlsUI();
         renderProgram();
       });
     }
 
-    const toggleFavView = (e) => {
-      if (e) e.preventDefault();
-      showOnlyFavorites = !showOnlyFavorites;
-      highlightedProgId = null;
-      highlightedStageName = null;
-      updateFavBadge();
-      renderProgram();
-      scrollSpyLockUntil = Date.now() + 800;
-      setActiveNavSection('program');
-      const progEl = document.getElementById('program');
-      if (progEl) progEl.scrollIntoView({ behavior: 'smooth' });
-    };
+    if (filterHeadlinerCheckbox) {
+      filterHeadlinerCheckbox.addEventListener('change', (e) => {
+        showOnlyHeadliners = e.target.checked;
+        highlightedProgId = null;
+        highlightedStageName = null;
+        syncFilterControlsUI();
+        renderProgram();
+      });
+    }
+
+    if (filterCzSkCheckbox) {
+      filterCzSkCheckbox.addEventListener('change', (e) => {
+        filterCzSkOnly = e.target.checked;
+        syncFilterControlsUI();
+        renderArtists();
+      });
+    }
+
+    if (filterArtistFavCheckbox) {
+      filterArtistFavCheckbox.addEventListener('change', (e) => {
+        filterArtistFavOnly = e.target.checked;
+        syncFilterControlsUI();
+        renderArtists();
+      });
+    }
 
     if (navFavoritesBtn) {
-      navFavoritesBtn.addEventListener('click', toggleFavView);
-    }
-    if (programFavFilterBtn) {
-      programFavFilterBtn.addEventListener('click', toggleFavView);
+      navFavoritesBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (activeView !== 'program') {
+          showOnlyFavorites = true;
+          setActiveView('program');
+        } else {
+          showOnlyFavorites = !showOnlyFavorites;
+          highlightedProgId = null;
+          highlightedStageName = null;
+          syncFilterControlsUI();
+          renderProgram();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     }
 
     if (resetFiltersBtn) {
-      resetFiltersBtn.addEventListener('click', resetAllProgramFilters);
+      resetFiltersBtn.addEventListener('click', () => {
+        resetCurrentViewFilters();
+        toggleFilterPopover(false);
+      });
     }
 
     if (globalSearch) {
@@ -1025,32 +1273,6 @@ document.addEventListener('DOMContentLoaded', () => {
         globalSearch.value = '';
         handleSearch('');
         globalSearch.focus();
-      });
-    }
-
-    document.querySelectorAll('.suggestion-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        const q = chip.getAttribute('data-query');
-        if (globalSearch) {
-          globalSearch.value = q;
-          handleSearch(q);
-          globalSearch.focus();
-        }
-      });
-    });
-
-    if (artistCategoryFilters) {
-      artistCategoryFilters.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          artistCategoryFilters.querySelectorAll('.filter-btn').forEach(b => {
-            b.classList.remove('active');
-            b.setAttribute('aria-pressed', 'false');
-          });
-          btn.classList.add('active');
-          btn.setAttribute('aria-pressed', 'true');
-          activeArtistFilter = btn.getAttribute('data-artist-filter');
-          renderArtists();
-        });
       });
     }
 
@@ -1078,34 +1300,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target === collisionModal) closeCollisionModal();
       });
     }
-  }
-
-  function setupScrollSpy() {
-    const sections = ['program', 'artists', 'stages'];
-    if (!document.getElementById('program')) return;
-
-    window.addEventListener('scroll', () => {
-      if (Date.now() < scrollSpyLockUntil) return;
-      const scrollPos = window.scrollY + 180;
-      let current = sections[0];
-      for (const id of sections) {
-        const el = document.getElementById(id);
-        if (el && el.offsetTop <= scrollPos) {
-          current = id;
-        }
-      }
-      setActiveNavSection(current);
-    }, { passive: true });
-  }
-
-  function escapeHtml(str) {
-    if (!str) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
   }
 
   loadFestivalData();

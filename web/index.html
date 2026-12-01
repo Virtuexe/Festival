@@ -37,25 +37,47 @@
   <!-- Přístupnost: Rychlý přeskok na hlavní obsah -->
   <a href="#main-content" class="skip-link">Přejít k hlavnímu obsahu</a>
 
-  <!-- Hlavní vždy viditelná hlavička a navigace (bez hamburger menu) -->
+  <!-- Hlavní vždy viditelná hlavička a navigace -->
   <header class="site-header" id="site-header">
     <div class="header-container">
       <div class="header-top-row">
         <a href="#hero" class="brand-logo" aria-label="Aetheria Festival 2027 Domů">
-          <span class="logo-accent">✦</span> AETHERIA <span class="logo-year">2027</span>
+          <img src="images/icons/sparkles.svg" class="ui-icon" alt="" aria-hidden="true">
+          AETHERIA <span class="logo-year">2027</span>
         </a>
 
         <button type="button" class="nav-link nav-favorites" id="navFavoritesBtn" aria-pressed="false" aria-label="Zobrazit Můj uložený program">
-          ⭐ Můj program <span class="badge" id="favCountBadge">0</span>
+          <img src="images/icons/star.svg" class="ui-icon" alt="" aria-hidden="true">
+          Můj program <span class="badge" id="favCountBadge">0</span>
         </button>
       </div>
 
       <nav class="main-nav" id="main-nav" aria-label="Hlavní navigace">
         <ul class="nav-list">
-          <li><a href="#program" class="nav-link active" data-section="program">📅 Harmonogram</a></li>
-          <li><a href="#artists" class="nav-link" data-section="artists">🎸 Účinkující (62)</a></li>
-          <li><a href="#stages" class="nav-link" data-section="stages">🎪 Scény (3)</a></li>
-          <li><a href="info.html" class="nav-link">ℹ️ Praktické info</a></li>
+          <li>
+            <a href="#program" class="nav-link active" data-section="program">
+              <img src="images/icons/calendar.svg" class="ui-icon" alt="" aria-hidden="true">
+              Harmonogram
+            </a>
+          </li>
+          <li>
+            <a href="#artists" class="nav-link" data-section="artists">
+              <img src="images/icons/music.svg" class="ui-icon" alt="" aria-hidden="true">
+              Účinkující (62)
+            </a>
+          </li>
+          <li>
+            <a href="#stages" class="nav-link" data-section="stages">
+              <img src="images/icons/map-pin.svg" class="ui-icon" alt="" aria-hidden="true">
+              Scény (3)
+            </a>
+          </li>
+          <li>
+            <a href="info.html" class="nav-link">
+              <img src="images/icons/info.svg" class="ui-icon" alt="" aria-hidden="true">
+              Praktické info
+            </a>
+          </li>
         </ul>
       </nav>
     </div>
@@ -64,27 +86,94 @@
   <!-- Hlavní obsah -->
   <main id="main-content">
     
-    <!-- Kompaktní Hero + Vyhledávání -->
+    <!-- Kompaktní Hero + Vyhledávání s ikonou filtru vedle vyhledávače -->
     <section class="hero-section" id="hero" aria-labelledby="hero-title">
       <div class="container hero-compact">
         <h1 id="hero-title" class="hero-title">Aetheria Festival 2027</h1>
         <p class="hero-lead">25.–27. 6. 2027 • Dolní Vítkovice, Ostrava • 3 scény • 62 kapel</p>
 
-        <form class="search-form" id="searchForm" role="search" onsubmit="event.preventDefault();">
-          <label for="globalSearch" class="visually-hidden">Hledat kapelu, žánr nebo scénu</label>
-          <div class="search-input-wrapper">
-            <span class="search-icon" aria-hidden="true">🔍</span>
-            <input type="search" id="globalSearch" class="search-input" placeholder="Hledat kapelu, žánr nebo scénu..." autocomplete="off">
-            <button type="button" id="clearSearchBtn" class="clear-search-btn" aria-label="Vymazat vyhledávání" hidden>&times;</button>
+        <div class="search-filter-bar">
+          <form class="search-form" id="searchForm" role="search" onsubmit="event.preventDefault();">
+            <label for="globalSearch" class="visually-hidden">Hledat kapelu, žánr nebo scénu</label>
+            <div class="search-input-wrapper">
+              <img src="images/icons/search.svg" class="ui-icon search-icon" alt="" aria-hidden="true">
+              <input type="search" id="globalSearch" class="search-input" placeholder="Hledat kapelu, žánr nebo scénu..." autocomplete="off">
+              <button type="button" id="clearSearchBtn" class="clear-search-btn" aria-label="Vymazat vyhledávání" hidden>
+                <img src="images/icons/x.svg" class="ui-icon" alt="" aria-hidden="true">
+              </button>
+            </div>
+          </form>
+
+          <div class="filter-popover-anchor">
+            <button type="button" id="filterToggleBtn" class="filter-icon-btn" aria-expanded="false" aria-controls="filterPopover" aria-label="Otevřít filtry">
+              <img src="images/icons/sliders-horizontal.svg" class="ui-icon" alt="" aria-hidden="true">
+              <span class="filter-active-dot" id="filterActiveDot" hidden></span>
+            </button>
+
+            <!-- Malé formulářové okýnko filtru (mění se podle vybrané sekce) -->
+            <div id="filterPopover" class="filter-popover" role="dialog" aria-label="Filtry zobrazené sekce" hidden>
+              <form class="filter-form" id="filterForm" onsubmit="event.preventDefault();">
+                <!-- Filtry pro Harmonogram -->
+                <div id="filterGroupProgram" class="filter-view-group">
+                  <fieldset class="filter-fieldset">
+                    <legend>Festivalový den</legend>
+                    <label class="form-option"><input type="radio" name="filterDay" value="all" checked> Všechny dny</label>
+                    <label class="form-option"><input type="radio" name="filterDay" value="day-1"> Pátek 25. 6.</label>
+                    <label class="form-option"><input type="radio" name="filterDay" value="day-2"> Sobota 26. 6.</label>
+                    <label class="form-option"><input type="radio" name="filterDay" value="day-3"> Neděle 27. 6.</label>
+                  </fieldset>
+
+                  <fieldset class="filter-fieldset">
+                    <legend>Scény</legend>
+                    <label class="form-option"><input type="checkbox" name="filterStage" value="stage-main"> Apex Main Stage</label>
+                    <label class="form-option"><input type="checkbox" name="filterStage" value="stage-synth"> Neon Haven (Krytá hala)</label>
+                    <label class="form-option"><input type="checkbox" name="filterStage" value="stage-acoustic"> Forest Sanctuary</label>
+                  </fieldset>
+
+                  <fieldset class="filter-fieldset">
+                    <legend>Možnosti zobrazení</legend>
+                    <label class="form-option"><input type="checkbox" id="filterFavCheckbox"> Jen můj program</label>
+                    <label class="form-option"><input type="checkbox" id="filterHeadlinerCheckbox"> Pouze headlineři</label>
+                  </fieldset>
+                </div>
+
+                <!-- Filtry pro Účinkující -->
+                <div id="filterGroupArtists" class="filter-view-group" hidden>
+                  <fieldset class="filter-fieldset">
+                    <legend>Žánr a kategorie</legend>
+                    <label class="form-option"><input type="radio" name="filterArtistCat" value="all" checked> Všichni účinkující (62)</label>
+                    <label class="form-option"><input type="radio" name="filterArtistCat" value="headliner"> Pouze headlineři</label>
+                    <label class="form-option"><input type="radio" name="filterArtistCat" value="rock-indie"> Rock, Indie &amp; Alternative</label>
+                    <label class="form-option"><input type="radio" name="filterArtistCat" value="electronic"> Synthwave &amp; Elektronika</label>
+                    <label class="form-option"><input type="radio" name="filterArtistCat" value="acoustic"> Acoustic, Folk &amp; Ambient</label>
+                  </fieldset>
+
+                  <fieldset class="filter-fieldset">
+                    <legend>Další možnosti</legend>
+                    <label class="form-option"><input type="checkbox" id="filterCzSkCheckbox"> Pouze CZ &amp; SK scéna</label>
+                    <label class="form-option"><input type="checkbox" id="filterArtistFavCheckbox"> Jen z Mého programu</label>
+                  </fieldset>
+                </div>
+
+                <!-- Filtry pro Scény -->
+                <div id="filterGroupStages" class="filter-view-group" hidden>
+                  <fieldset class="filter-fieldset">
+                    <legend>Typ scény</legend>
+                    <label class="form-option"><input type="radio" name="filterStageType" value="all" checked> Všechny scény (3)</label>
+                    <label class="form-option"><input type="radio" name="filterStageType" value="open-air"> Venkovní (open-air)</label>
+                    <label class="form-option"><input type="radio" name="filterStageType" value="indoor"> Krytá hala (indoor)</label>
+                    <label class="form-option"><input type="radio" name="filterStageType" value="covered-outdoor"> Zastřešená v parku</label>
+                  </fieldset>
+                </div>
+
+                <div class="filter-popover-footer">
+                  <button type="button" id="resetFiltersBtn" class="btn-popover-reset">Vymazat filtry</button>
+                  <button type="button" id="closeFilterPopoverBtn" class="btn-popover-done">Hotovo</button>
+                </div>
+              </form>
+            </div>
           </div>
-          <div class="search-suggestions" aria-label="Rychlé tipy pro vyhledávání">
-            <span class="suggestions-label">Rychlé tipy:</span>
-            <button type="button" class="suggestion-chip" data-query="CyberPulse">CyberPulse</button>
-            <button type="button" class="suggestion-chip" data-query="The Midnight Echoes">The Midnight Echoes</button>
-            <button type="button" class="suggestion-chip" data-query="Synthwave">Synthwave</button>
-          </div>
-        </form>
-        <div id="searchResults" class="search-results-container" aria-live="polite"></div>
+        </div>
       </div>
     </section>
 
@@ -92,43 +181,12 @@
     <section class="section program-section" id="program" aria-labelledby="program-title">
       <div class="container">
         <div class="section-header section-header-program">
-          <span class="section-kicker kicker-program">📅 Sekce 1 • Časový harmonogram</span>
+          <span class="section-kicker kicker-program">
+            <img src="images/icons/calendar.svg" class="ui-icon" alt="" aria-hidden="true">
+            Časový harmonogram
+          </span>
           <h2 id="program-title" class="section-title">Harmonogram festivalu</h2>
-          <p class="section-subtitle">Filtrujte podle dne a scény, kliknutím na koncert otevřete detail s fotkou, nebo si uložte koncerty do <strong>Mého programu</strong> (včetně hlídání kolizí).</p>
-        </div>
-
-        <!-- Filtry programu -->
-        <div class="filter-controls" role="toolbar" aria-label="Filtrování programu">
-          <!-- Přepínač dnů -->
-          <div class="filter-group days-filter" id="daysFilter" role="group" aria-label="Festivalové dny">
-            <button type="button" class="filter-btn active" data-day="all" aria-pressed="true">Všechny dny</button>
-            <button type="button" class="filter-btn" data-day="day-1" aria-pressed="false">Pátek 25. 6.</button>
-            <button type="button" class="filter-btn" data-day="day-2" aria-pressed="false">Sobota 26. 6.</button>
-            <button type="button" class="filter-btn" data-day="day-3" aria-pressed="false">Neděle 27. 6.</button>
-          </div>
-
-          <div class="filter-secondary-row">
-            <!-- Výběr scény -->
-            <div class="filter-group stage-filter-wrapper" id="stageFilterWrapper">
-              <label for="stageSelect" class="filter-label">Scéna:</label>
-              <select id="stageSelect" class="filter-select" aria-label="Filtrovat podle scény">
-                <option value="all">Všechny scény (3)</option>
-                <option value="stage-main">Apex Main Stage</option>
-                <option value="stage-synth">Neon Haven (Krytá hala)</option>
-                <option value="stage-acoustic">Forest Sanctuary</option>
-              </select>
-            </div>
-
-            <!-- Přepínač Můj program přímo u filtrů -->
-            <button type="button" class="filter-btn fav-filter-toggle" id="programFavFilterBtn" aria-pressed="false">
-              ⭐ Jen můj program (<span id="programFavCount">0</span>)
-            </button>
-
-            <!-- Tlačítko pro reset filtrů -->
-            <button type="button" class="btn-reset-filters" id="resetFiltersBtn" hidden>
-              ✕ Zrušit filtry
-            </button>
-          </div>
+          <p class="section-subtitle">Kliknutím na koncert otevřete detail s fotkou, hvězdičkou si jej uložíte do <strong>Mého programu</strong> (s kontrolou kolizí).</p>
         </div>
 
         <!-- Stavový řádek programu -->
@@ -144,24 +202,20 @@
       </div>
     </section>
 
-    <!-- Sekce Účinkující (Mřížka karet s fotkami kapel) -->
-    <section class="section artists-section" id="artists" aria-labelledby="artists-title">
+    <!-- Sekce Účinkující (Mřížka karet s fotkami kapel - přepíná se z horní lišty) -->
+    <section class="section artists-section" id="artists" aria-labelledby="artists-title" hidden>
       <div class="container">
         <div class="section-header section-header-artists">
-          <span class="section-kicker kicker-artists">🎸 Sekce 2 • Katalog kapel a umělců</span>
+          <span class="section-kicker kicker-artists">
+            <img src="images/icons/music.svg" class="ui-icon" alt="" aria-hidden="true">
+            Katalog kapel a umělců
+          </span>
           <h2 id="artists-title" class="section-title">Účinkující (62 umělců)</h2>
           <p class="section-subtitle">Přehled kapel podle žánru. Kliknutím na libovolného interpreta zobrazíte velkou fotku, bio a čas koncertu.</p>
         </div>
 
-        <!-- Filtr žánrů / kategorií účinkujících -->
-        <div class="artist-filters" id="artistCategoryFilters" role="toolbar" aria-label="Filtrování účinkujících podle žánru a kategorie">
-          <button type="button" class="filter-btn active" data-artist-filter="all" aria-pressed="true">Všichni (62)</button>
-          <button type="button" class="filter-btn" data-artist-filter="headliner" aria-pressed="false">🔥 Headlineři</button>
-          <button type="button" class="filter-btn" data-artist-filter="rock-indie" aria-pressed="false">🎸 Rock, Indie & Alternative</button>
-          <button type="button" class="filter-btn" data-artist-filter="electronic" aria-pressed="false">🎹 Synthwave & Elektronika</button>
-          <button type="button" class="filter-btn" data-artist-filter="acoustic" aria-pressed="false">🌿 Acoustic, Folk & Ambient</button>
-          <button type="button" class="filter-btn" data-artist-filter="cz-sk" aria-pressed="false">🇨🇿🇸🇰 CZ & SK scéna</button>
-        </div>
+        <!-- Stavový řádek účinkujících -->
+        <div class="program-status-bar" id="artistsStatusBar" aria-live="polite"></div>
 
         <div id="artistsGrid" class="artists-grid" aria-live="polite">
           <!-- Bude dynamicky plněno z data.js / data.json -->
@@ -175,11 +229,14 @@
       </div>
     </section>
 
-    <!-- Sekce Scény -->
-    <section class="section stages-section" id="stages" aria-labelledby="stages-title">
+    <!-- Sekce Scény (přepíná se z horní lišty) -->
+    <section class="section stages-section" id="stages" aria-labelledby="stages-title" hidden>
       <div class="container">
         <div class="section-header section-header-stages">
-          <span class="section-kicker kicker-stages">🎪 Sekce 3 • Pódia a areál</span>
+          <span class="section-kicker kicker-stages">
+            <img src="images/icons/map-pin.svg" class="ui-icon" alt="" aria-hidden="true">
+            Pódia a areál
+          </span>
           <h2 id="stages-title" class="section-title">Místa a scény</h2>
           <p class="section-subtitle">Tři unikátní hudební prostory zasazené do historických hal a industriálního parku Stará Huť.</p>
         </div>
@@ -193,23 +250,35 @@
     <section class="section info-section" id="info" aria-labelledby="info-title">
       <div class="container">
         <div class="section-header">
-          <span class="section-kicker kicker-info">ℹ️ Sekce 4 • Pro návštěvníky</span>
+          <span class="section-kicker kicker-info">
+            <img src="images/icons/info.svg" class="ui-icon" alt="" aria-hidden="true">
+            Sekce 4 • Pro návštěvníky
+          </span>
           <h2 id="info-title" class="section-title">Praktické informace</h2>
           <p class="section-subtitle">Doprava, parkování P1, bezhotovostní platby (Cashless) a nejčastější dotazy.</p>
         </div>
 
         <div class="info-grid">
           <article class="info-card">
-            <h3>🚗 Doprava a parkování (P1)</h3>
+            <h3>
+              <img src="images/icons/car.svg" class="ui-icon" alt="" aria-hidden="true">
+              Doprava a parkování (P1)
+            </h3>
             <p><strong>MHD z nádraží:</strong> Posílené tramvaje č. 1 a 2 ze stanice Ostrava hl. n. na zastávku <em>Důl Hlubina</em> (12 min).</p>
             <p style="margin-top: 0.5rem;"><strong>Parkování P1:</strong> Hlídané parkoviště u severní brány (ul. Ruská, 1 200 míst, 250 Kč/den).</p>
           </article>
           <article class="info-card">
-            <h3>💳 100% Cashless platby</h3>
+            <h3>
+              <img src="images/icons/credit-card.svg" class="ui-icon" alt="" aria-hidden="true">
+              100% Cashless platby
+            </h3>
             <p>Na stáncích se platí výhradně čipovým náramkem. Náramek dobijete online nebo na 6 místech v areálu kartou i hotově bez poplatků.</p>
           </article>
           <article class="info-card">
-            <h3>⛺ Stanové městečko</h3>
+            <h3>
+              <img src="images/icons/tent.svg" class="ui-icon" alt="" aria-hidden="true">
+              Stanové městečko
+            </h3>
             <p>Akreditace v pátek od 11:00. Kemp v parku u řeky Ostravice nabízí sprchy, lockery s nabíječkami a nonstop recepci.</p>
           </article>
         </div>
@@ -253,7 +322,9 @@
     <div class="modal-inner">
       <div class="modal-header">
         <span class="modal-badge" id="modalArtistCategory">Interpret</span>
-        <button type="button" class="modal-close-btn" id="closeModalBtn" aria-label="Zavřít detail">&times;</button>
+        <button type="button" class="modal-close-btn" id="closeModalBtn" aria-label="Zavřít detail">
+          <img src="images/icons/x.svg" class="ui-icon" alt="" aria-hidden="true">
+        </button>
       </div>
       <div class="modal-body" id="modalBodyContent">
         <!-- Dynamicky plněno při kliknutí na interpreta nebo koncert -->
@@ -265,8 +336,13 @@
   <dialog class="artist-modal collision-modal" id="collisionModal" aria-labelledby="collisionModalTitle">
     <div class="modal-inner">
       <div class="modal-header">
-        <span class="modal-badge collision-modal-badge">⚠️ Časová kolize</span>
-        <button type="button" class="modal-close-btn" id="closeCollisionModalBtn" aria-label="Zavřít dialog kolize">&times;</button>
+        <span class="modal-badge collision-modal-badge">
+          <img src="images/icons/alert-triangle.svg" class="ui-icon" alt="" aria-hidden="true">
+          Časová kolize
+        </span>
+        <button type="button" class="modal-close-btn" id="closeCollisionModalBtn" aria-label="Zavřít dialog kolize">
+          <img src="images/icons/x.svg" class="ui-icon" alt="" aria-hidden="true">
+        </button>
       </div>
       <div class="modal-body" id="collisionModalBody">
         <!-- Dynamicky plněno při zjištění kolize při ukládání koncertu -->
@@ -281,7 +357,10 @@
   <footer class="site-footer">
     <div class="container footer-content">
       <div class="footer-col">
-        <span class="footer-logo">✦ AETHERIA 2027</span>
+        <span class="footer-logo">
+          <img src="images/icons/sparkles.svg" class="ui-icon" alt="" aria-hidden="true">
+          AETHERIA 2027
+        </span>
         <p>Fiktivní studentský semestrální projekt pro předmět Webdesign (ČZU PEF).</p>
       </div>
       <div class="footer-col">
