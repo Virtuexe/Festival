@@ -1,7 +1,7 @@
 # Dokumentace projektu festivalového webu
 
-> **Předmět:** Webdesign  
-> **Projekt:** Aetheria Festival 2027 
+> **Předmět:** Webdesign
+> **Projekt:** Aetheria Festival 2027
 > **Tým:** Matyáš Přibyl, Jáchym Bláha, Vojtěch Lisec, Štěpán Petráš
 > **Odkaz na repozitář:** [TODO: Odkaz]
 
