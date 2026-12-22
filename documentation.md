@@ -1,6 +1,6 @@
 # Dokumentace projektu festivalového webu
 
-> **Předmět:** Tvorba webových stránek / Webdesign  
+> **Předmět:** Webdesign  
 > **Projekt:** [TODO: Název festivalu, např. Aetheria Festival 2027]  
 > **Tým:** [TODO: Jména a příjmení členů týmu]  
 > **Odkaz na repozitář:** [TODO: Odkaz]
