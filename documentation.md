@@ -1,8 +1,8 @@
 # Dokumentace projektu festivalového webu
 
 > **Předmět:** Webdesign  
-> **Projekt:** [TODO: Název festivalu, např. Aetheria Festival 2027]  
-> **Tým:** [TODO: Jména a příjmení členů týmu]  
+> **Projekt:** Aetheria Festival 2027 
+> **Tým:** Matyáš Přibyl, Jáchym Bláha, Vojtěch Lisec, Štěpán Petráš
 > **Odkaz na repozitář:** [TODO: Odkaz]
 
 ---
