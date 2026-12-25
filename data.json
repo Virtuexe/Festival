@@ -6,9 +6,9 @@
     "edition": "4. ročník",
     "year": 2027,
     "tagline": "Oáza vizuálního umění, nezávislého zvuku a letní atmosféry",
-    "description": "Čtyřdenní fiktivní festival v unikátních industriálních kulisách spojující moderní elektroniku, indie kytary, ambientní oázu a udržitelnou gastronomii.",
+    "description": "Třídenní fiktivní festival v unikátních industriálních kulisách spojující moderní elektroniku, indie kytary, ambientní oázu a udržitelnou gastronomii.",
     "location": {
-      "name": "Industriální areál Stará Huť",
+      "name": "Industriální areál Stará Huť (Dolní Vítkovice)",
       "city": "Ostrava",
       "country": "Česká republika",
       "coordinates": {
@@ -1252,13 +1252,22 @@
       "id": "prog-042",
       "day": "day-3",
       "stage_id": "stage-main",
+      "artist_id": "art-38",
+      "title": "Vystoupení: Snění za Dne",
+      "start_time": "13:30",
+      "end_time": "14:30"
+    },
+    {
+      "id": "prog-043",
+      "day": "day-3",
+      "stage_id": "stage-main",
       "artist_id": "art-33",
       "title": "Vystoupení: Světelný Kužel",
       "start_time": "15:00",
       "end_time": "16:15"
     },
     {
-      "id": "prog-043",
+      "id": "prog-044",
       "day": "day-3",
       "stage_id": "stage-main",
       "artist_id": "art-42",
@@ -1267,7 +1276,7 @@
       "end_time": "18:00"
     },
     {
-      "id": "prog-044",
+      "id": "prog-045",
       "day": "day-3",
       "stage_id": "stage-main",
       "artist_id": "art-49",
@@ -1276,7 +1285,7 @@
       "end_time": "19:45"
     },
     {
-      "id": "prog-045",
+      "id": "prog-046",
       "day": "day-3",
       "stage_id": "stage-main",
       "artist_id": "art-50",
@@ -1285,7 +1294,7 @@
       "end_time": "21:30"
     },
     {
-      "id": "prog-046",
+      "id": "prog-047",
       "day": "day-3",
       "stage_id": "stage-main",
       "artist_id": "art-60",
@@ -1294,7 +1303,7 @@
       "end_time": "23:45"
     },
     {
-      "id": "prog-047",
+      "id": "prog-048",
       "day": "day-3",
       "stage_id": "stage-main",
       "artist_id": "art-54",
@@ -1303,7 +1312,7 @@
       "end_time": "01:30"
     },
     {
-      "id": "prog-048",
+      "id": "prog-049",
       "day": "day-3",
       "stage_id": "stage-synth",
       "artist_id": "art-62",
@@ -1312,7 +1321,7 @@
       "end_time": "15:30"
     },
     {
-      "id": "prog-049",
+      "id": "prog-050",
       "day": "day-3",
       "stage_id": "stage-synth",
       "artist_id": "art-34",
@@ -1321,7 +1330,7 @@
       "end_time": "17:15"
     },
     {
-      "id": "prog-050",
+      "id": "prog-051",
       "day": "day-3",
       "stage_id": "stage-synth",
       "artist_id": "art-46",
@@ -1330,7 +1339,7 @@
       "end_time": "19:00"
     },
     {
-      "id": "prog-051",
+      "id": "prog-052",
       "day": "day-3",
       "stage_id": "stage-synth",
       "artist_id": "art-53",
@@ -1339,7 +1348,7 @@
       "end_time": "20:45"
     },
     {
-      "id": "prog-052",
+      "id": "prog-053",
       "day": "day-3",
       "stage_id": "stage-synth",
       "artist_id": "art-37",
@@ -1348,7 +1357,7 @@
       "end_time": "22:30"
     },
     {
-      "id": "prog-053",
+      "id": "prog-054",
       "day": "day-3",
       "stage_id": "stage-synth",
       "artist_id": "art-59",
@@ -1357,7 +1366,7 @@
       "end_time": "00:30"
     },
     {
-      "id": "prog-054",
+      "id": "prog-055",
       "day": "day-3",
       "stage_id": "stage-synth",
       "artist_id": "art-57",
@@ -1366,7 +1375,7 @@
       "end_time": "02:15"
     },
     {
-      "id": "prog-055",
+      "id": "prog-056",
       "day": "day-3",
       "stage_id": "stage-acoustic",
       "artist_id": "art-61",
@@ -1375,7 +1384,7 @@
       "end_time": "13:00"
     },
     {
-      "id": "prog-056",
+      "id": "prog-057",
       "day": "day-3",
       "stage_id": "stage-acoustic",
       "artist_id": "art-44",
@@ -1384,7 +1393,7 @@
       "end_time": "14:45"
     },
     {
-      "id": "prog-057",
+      "id": "prog-058",
       "day": "day-3",
       "stage_id": "stage-acoustic",
       "artist_id": "art-45",
@@ -1393,7 +1402,7 @@
       "end_time": "16:30"
     },
     {
-      "id": "prog-058",
+      "id": "prog-059",
       "day": "day-3",
       "stage_id": "stage-acoustic",
       "artist_id": "art-47",
@@ -1402,7 +1411,7 @@
       "end_time": "18:15"
     },
     {
-      "id": "prog-059",
+      "id": "prog-060",
       "day": "day-3",
       "stage_id": "stage-acoustic",
       "artist_id": "art-52",
@@ -1411,7 +1420,7 @@
       "end_time": "20:00"
     },
     {
-      "id": "prog-060",
+      "id": "prog-061",
       "day": "day-3",
       "stage_id": "stage-acoustic",
       "artist_id": "art-55",
@@ -1420,7 +1429,7 @@
       "end_time": "21:45"
     },
     {
-      "id": "prog-061",
+      "id": "prog-062",
       "day": "day-3",
       "stage_id": "stage-acoustic",
       "artist_id": "art-58",
@@ -1429,7 +1438,7 @@
       "end_time": "23:30"
     },
     {
-      "id": "prog-062",
+      "id": "prog-063",
       "day": "day-3",
       "stage_id": "stage-acoustic",
       "artist_id": "art-56",
@@ -1442,6 +1451,6 @@
     "prog-005",
     "prog-011",
     "prog-026",
-    "prog-046"
+    "prog-047"
   ]
 }

@@ -933,21 +933,43 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
 
       <div class="collision-modal-actions">
-        <button type="button" class="btn btn-primary" id="collisionReplaceBtn">
-          ${iconHtml('refresh-cw')} Nahradit v Mém programu (${escapeHtml(newInfo.artistName)})
-        </button>
+        ${collisions.length === 1 ? `
+          <button type="button" class="btn btn-primary" id="collisionReplaceAllBtn">
+            ${iconHtml('refresh-cw')} Nahradit ${escapeHtml(collisions[0].artistName)} za ${escapeHtml(newInfo.artistName)}
+          </button>
+        ` : `
+          ${collisions.map(c => `
+            <button type="button" class="btn btn-primary btn-collision-replace-one" data-replace-id="${c.prog.id}">
+              ${iconHtml('refresh-cw')} Nahradit pouze: ${escapeHtml(c.artistName)} (${c.prog.start_time}–${c.prog.end_time})
+            </button>
+          `).join('')}
+          <button type="button" class="btn btn-secondary" id="collisionReplaceAllBtn">
+            ${iconHtml('refresh-cw')} Nahradit všechny kolidující (${collisions.length})
+          </button>
+        `}
         <button type="button" class="btn btn-secondary" id="collisionCancelBtn">
           ${iconHtml('x')} Zrušit (ponechat původní)
         </button>
         <button type="button" class="btn btn-warning-outline" id="collisionKeepBothBtn">
-          ${iconHtml('plus')} Přesto uložit oba koncerty
+          ${iconHtml('plus')} Přesto přidat i tuto událost
         </button>
       </div>
     `;
 
-    document.getElementById('collisionReplaceBtn').addEventListener('click', () => {
-      closeCollisionModal();
-      toggleFavorite(newProg.id, { replaceIds });
+    const replaceAllBtn = document.getElementById('collisionReplaceAllBtn');
+    if (replaceAllBtn) {
+      replaceAllBtn.addEventListener('click', () => {
+        closeCollisionModal();
+        toggleFavorite(newProg.id, { replaceIds });
+      });
+    }
+
+    collisionModalBody.querySelectorAll('.btn-collision-replace-one').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const oneId = btn.getAttribute('data-replace-id');
+        closeCollisionModal();
+        toggleFavorite(newProg.id, { replaceIds: [oneId] });
+      });
     });
 
     document.getElementById('collisionCancelBtn').addEventListener('click', () => {

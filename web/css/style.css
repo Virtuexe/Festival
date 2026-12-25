@@ -1458,7 +1458,7 @@ button, input, select {
 .stage-card, .info-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-surface-border);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   padding: 1.3rem;
   display: flex;
   flex-direction: column;
@@ -1540,7 +1540,7 @@ button, input, select {
   margin-top: 1.75rem;
   background-color: var(--color-surface);
   padding: 1.35rem;
-  border-radius: var(--radius-md);
+  border-radius: 0;
   border: 1px solid var(--color-surface-border);
   box-shadow: var(--shadow-sm);
 }

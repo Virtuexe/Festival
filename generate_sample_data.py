@@ -27,9 +27,9 @@ festival_meta = {
     "edition": "4. ročník",
     "year": 2027,
     "tagline": "Oáza vizuálního umění, nezávislého zvuku a letní atmosféry",
-    "description": "Čtyřdenní fiktivní festival v unikátních industriálních kulisách spojující moderní elektroniku, indie kytary, ambientní oázu a udržitelnou gastronomii.",
+    "description": "Třídenní fiktivní festival v unikátních industriálních kulisách spojující moderní elektroniku, indie kytary, ambientní oázu a udržitelnou gastronomii.",
     "location": {
-        "name": "Industriální areál Stará Huť",
+        "name": "Industriální areál Stará Huť (Dolní Vítkovice)",
         "city": "Ostrava",
         "country": "Česká republika",
         "coordinates": {"lat": 49.8356, "lng": 18.2925},
@@ -229,6 +229,7 @@ slots_by_day = {
     },
     "day-3": {
         "stage-main": [
+            ("13:30", "14:30", "art-38"),
             ("15:00", "16:15", "art-33"),
             ("16:45", "18:00", "art-42"),
             ("18:30", "19:45", "art-49"),
