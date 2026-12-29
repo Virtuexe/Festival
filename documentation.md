@@ -140,9 +140,10 @@ Aktuální trendy a best practices v oblasti SEO, AEO/GEO a přístupnosti jsme 
 
 ### **4.2 Reprezentativní příklady promptů**
 
-* **Návrh dat a prototypu:** *„Připrav projekt na Cvičení 3 – klikatelný prototyp podle specifikace a data.json, ať je spustitelný jednoduše bez instalace.“*
-* **UX/UI přepracování a interaktivita:** *„Stáhni z internetu černé SVG a zaměň všechny emotikony; filtr bude jen ikona vedle vyhledávače a otevře malé formulářové okýnko; vyhledávač nebude mít svůj tab, ale bude filtrovat rovnou a žlutě označovat shodu; přidej kontrolu kolizí v Mém programu.“*
-* **Zapracování cross-review a dokumentace:** *„Zkontroluj, zda dokumentace sedí podle project-specification.md s Moodlem, oprav vše z crossreview_feedback.md a projdi celou konverzaci pro doplnění sekce o použití AI.“*
+* **První prototyp a jednoduché spuštění:** *„Připrav projekt na Cvičení 3, jestli něco není hotové tak to dodělej. Udělej mi jednoduchý způsob, jak zapnu aplikaci bez instalace a serveru.“*
+* **Konkrétní UX feedback po kontrole mobilního zobrazení:** *„Není jasně vidět, jestli jsem v sekci Účinkující nebo v Harmonogramu. Tlačítko Zobrazit scénu v programu nechápu, co dělá – mělo by konkrétní položku označit. Kolize jsou jen označené a nejde s nimi nic dělat. Používej reálné obrázky místo vymyšlených a header by měl být pořád viditelný i bez hamburger menu.“*
+* **Přepracování filtrů, ikon a rozvržení:** *„Stáhni černé SVG a zaměň všechny emotikony. Vyhledávač nebude mít svůj tab, ale bude normálně filtrovat a žlutě označovat, kde daný text vidí. Filtr bude jen ikona vedle vyhledávače a otevře malé formulářové okénko. Harmonogram a Účinkující nebudou pod sebou, ale přepínají se podle výběru a karty budou hranaté.“*
+* **Kontrola cross-review a úprava dokumentace:** *„Barevný kontrast a detaily přístupnosti z `review.md` vyhoď – je to zbytečně detailní a navíc jsme to netestovali. Rozdělení týmové práce v `documentation.md` uprav podle pravdy, jak jsme si úkoly reálně brali podle cvičení.“*
 
 
 
