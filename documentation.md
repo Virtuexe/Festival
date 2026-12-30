@@ -49,7 +49,7 @@
 * Odlišení Harmonogramu a Účinkujících - Harmonogram má nově řádkový rozpis časů, zatímco Účinkující jsou v mřížce karet s fotkami
 * Aktivní řešení kolizí (#collisionModal) - Pasivní štítky neřešily kolize v programu dostatečně, takže při uložení kolidujícího koncertu v Mém programu nově vyskočí dialog s volbou náhrady, zrušení nebo ponechání obou 
 * Nová podstránka web/info.html - Splnění požadavku na druhou obsahově odlišnou stránku. Obsahuje např. informace o dopravě, parkování, otevírací době nebo pravidla vstupu
-* Sémantika - Použity prvky dialog, details, time, address a strukturovaná data Festival / FAQPage. 
+* Sémantika - Použity prvky \<dialog\>, \<details\>, \<ime\>, \<address\> a strukturovaná data Festival / FAQPage. 
 * Validace dat - Všechna data jsme validovali přes vlastní Python script "python validate\_data.py"
 
 
