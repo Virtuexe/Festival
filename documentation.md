@@ -161,5 +161,5 @@ Každý výstup AI jsme kontrolovali v prohlížeči (desktop i mobilní zobraze
 ### 4.4 Vlastní kritické zhodnocení přínosu AI
 
 * **V čem AI pomohla:** Výrazně zrychlila generování 62 fiktivních interpretů a bezkolizního rozpisu (`generate_sample_data.py`), sestavení sémantické struktury HTML5, ladění responzivního CSS, stažení/ořez fotografií i SVG ikon a implementaci klientského JavaScriptu (filtry, `localStorage`, vyhledávání, kontrola kolizí).
-* **Kde AI selhávala:** Bez přesného zadání měla tendenci přidávat zbytečný vizuální balast (přehlcený úvod, zaoblené karty i tam, kde nebyly potřeba, nebo skryté menu), občas si vymýšlela neexistující kroky v dokumentaci a nedokázala sama odhadnout ergonomii rozhraní bez našeho vizuálního posouzení na mobilu a přímých připomínek. Za finální podobu i kontrolu všech faktů proto musel vždy ručit tým.
+* **Kde AI selhávala:** Bez přesného zadání měla tendenci přidávat zbytečný vizuální balast (přehlcený úvod, zaoblené karty i tam, kde nebyly potřeba, nebo skryté menu), při tvorbě struktury dokumentace si domýšlela kroky, které jsme třeba vůbec nedělali a nedokázala sama odhadnout ergonomii rozhraní bez našeho vizuálního posouzení na mobilu a přímých připomínek. Za finální podobu i kontrolu všech faktů proto musel vždy ručit tým.
 
